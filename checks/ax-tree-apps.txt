@@ -23,14 +23,25 @@ RootWebArea: "Our apps | Leeam Applications"
         text: "RYX: AI Voice Calendar and Tasks"
       paragraph
         text: "Tap the orb, say what you need, and RYX puts it in your calendar or your to-do list. It answers questions about your day, finds your free time and reminds you w…"
+      link: "Get it on Google Play" -> https://play.google.com/store/apps/details?id=com.ryx.app
+        image: "Get it on Google Play"
       link: "Join the iPhone beta on TestFlight" -> https://testflight.apple.com/join/HhPnMHfr
         text: "Join the iPhone beta on TestFlight"
-      paragraph
-        text: "Coming soon to Google Play"
       link: "Visit ryxapp.com" -> https://ryxapp.com/
         text: "Visit ryxapp.com"
+    article: "WeStreak: Habit Tracker for 2"
+      heading: "WeStreak: Habit Tracker for 2" level 2
+        text: "WeStreak: Habit Tracker for 2"
+      paragraph
+        text: "WeStreak is a habit tracker for two people. You and your partner, or a friend, tick off your habits on one shared grid and keep one streak going together. One p…"
+      paragraph
+        text: "Coming soon to iPhone and Android"
+      link: "Visit westreakapp.com" -> https://westreakapp.com/
+        text: "Visit westreakapp.com"
     paragraph
       text: "More apps are on the way."
+    paragraph
+      text: "Google Play and the Google Play logo are trademarks of Google LLC."
   contentinfo
     navigation: "Footer"
       list

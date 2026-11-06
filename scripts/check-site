@@ -552,6 +552,146 @@ def check_youtube_logo(pages):
         ok(f"YouTube logo: {rel} is cropped to its visible logo ({w} by {h}) and every YouTube img tag carries that size")
 
 
+# Prompt 08 (6 November 2026): RYX went live on Google Play on 2 November 2026, so the
+# apps page carries Google's official "Get it on Google Play" badge (file unchanged),
+# WeStreak gets its own "coming soon" block, and the home page gets two news entries.
+PLAY_URL = "https://play.google.com/store/apps/details?id=com.ryx.app"
+WESTREAK_URL = "https://westreakapp.com"
+PROMPT08_IMAGES = {
+    "images/google-play-badge.png": "a7dbeba4623dd255798dd1159e543cdbeeb9e43faa6db7f859b0f9ed3699932c",
+    "images/westreak-icon.png": "bce97df707f95f19e9845fc4de40e8a9b49a79bd54e92b5e30aefcefc0fc0319",
+}
+GOOGLE_TRADEMARK_LINE = "Google Play and the Google Play logo are trademarks of Google LLC."
+NEWS_ORDER = ["2026-11-02", "2026-10-30", "2026-10-14", "2026-10-12", "2026-09-30"]
+NEWS_HEADINGS = ["RYX is out now on Google Play.", "WeStreak is coming soon."]
+
+
+def sha256_of(path):
+    import hashlib
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        h.update(f.read())
+    return h.hexdigest()
+
+
+def check_prompt08(pages):
+    clean = True
+
+    def bad(msg):
+        nonlocal clean
+        clean = False
+        fail("prompt 08: " + msg)
+
+    apps_path = os.path.join(ROOT, "apps.html")
+    index_path = os.path.join(ROOT, "index.html")
+    llms_path = os.path.join(ROOT, "llms.txt")
+
+    # 1. The Google Play badge link on apps.html: only content is the official badge image.
+    root, raw = parse(apps_path)
+    badge_links = [a for a in find_all(root, "a") if a.attrs.get("href") == PLAY_URL]
+    if not badge_links:
+        bad(f"apps.html has no link to {PLAY_URL}")
+    else:
+        a = badge_links[0]
+        imgs = [c for c in a.children if c.tag == "img"]
+        other = [c for c in a.children if c.tag != "img"]
+        if a.text().strip() or other or len(imgs) != 1:
+            bad("apps.html: the Google Play link must contain only one img and no text")
+        else:
+            img = imgs[0]
+            want = {"src": "images/google-play-badge.png", "alt": "Get it on Google Play",
+                    "width": "478", "height": "142"}
+            for k, v in want.items():
+                if img.attrs.get(k) != v:
+                    bad(f"apps.html: Google Play badge img {k} is {img.attrs.get(k)!r}, expected {v!r}")
+
+    # 2. Both image files exist, byte for byte as supplied.
+    for rel, digest in PROMPT08_IMAGES.items():
+        path = os.path.join(ROOT, rel)
+        if not os.path.exists(path):
+            bad(f"{rel} is missing")
+        elif sha256_of(path) != digest:
+            bad(f"{rel} has been changed (SHA-256 does not match the supplied file)")
+
+    # 3. The old "Coming soon to Google Play" line is gone everywhere.
+    for p in pages + [llms_path]:
+        name = os.path.relpath(p, ROOT)
+        if os.path.exists(p) and "coming soon to google play" in open(p, encoding="utf-8").read().lower():
+            bad(f"{name} still says 'Coming soon to Google Play'")
+
+    # 4. The WeStreak block on apps.html.
+    arts = [n for n in find_all(root, "article") if n.attrs.get("aria-labelledby") == "westreak-heading"]
+    if not arts:
+        bad("apps.html has no article with aria-labelledby westreak-heading")
+    else:
+        art = arts[0]
+        h2s = [n for n in art.iter() if n.tag == "h2" and n.attrs.get("id") == "westreak-heading"]
+        if not h2s or h2s[0].text().strip() != "WeStreak: Habit Tracker for 2":
+            bad("apps.html: WeStreak heading is not exactly 'WeStreak: Habit Tracker for 2'")
+        ps = [n.text().strip() for n in art.iter() if n.tag == "p"]
+        if "Coming soon to iPhone and Android" not in ps:
+            bad("apps.html: WeStreak block has no paragraph 'Coming soon to iPhone and Android'")
+        if not any(n.tag == "a" and n.attrs.get("href") == WESTREAK_URL for n in art.iter()):
+            bad(f"apps.html: WeStreak block has no link to {WESTREAK_URL}")
+
+    # 5. Google's trademark line.
+    if GOOGLE_TRADEMARK_LINE not in root.text():
+        bad(f"apps.html does not contain the sentence '{GOOGLE_TRADEMARK_LINE}'")
+
+    # 6. JSON-LD: two MobileApplication entries.
+    apps_ld = []
+    for s in find_all(root, "script"):
+        if s.attrs.get("type") == "application/ld+json":
+            try:
+                data = json.loads(s.text())
+            except json.JSONDecodeError as e:
+                bad(f"apps.html JSON-LD does not parse ({e})")
+                data = {}
+            for item in data.get("@graph", []) if isinstance(data, dict) else []:
+                if item.get("@type") == "MobileApplication":
+                    apps_ld.append(item)
+    if len(apps_ld) != 2:
+        bad(f"apps.html JSON-LD has {len(apps_ld)} MobileApplication entries, expected 2")
+    ryx = [a for a in apps_ld if a.get("name") == "RYX"]
+    ws = [a for a in apps_ld if a.get("name") == "WeStreak"]
+    if not ryx or ryx[0].get("installUrl") != PLAY_URL:
+        bad(f"apps.html JSON-LD: RYX has no installUrl of {PLAY_URL}")
+    if not ws or ws[0].get("url") != WESTREAK_URL:
+        bad(f"apps.html JSON-LD: WeStreak has no url of {WESTREAK_URL}")
+
+    # 7. The news list on index.html, in order.
+    iroot, iraw = parse(index_path)
+    ols = [n for n in find_all(iroot, "ol") if "news-list" in n.attrs.get("class", "").split()]
+    if not ols:
+        bad("index.html has no ol.news-list")
+    else:
+        items = [c for c in ols[0].children if c.tag == "li"]
+        dates = []
+        heads = []
+        for li in items:
+            t = [n for n in li.iter() if n.tag == "time"]
+            h = [n for n in li.iter() if n.tag == "h3"]
+            dates.append(t[0].attrs.get("datetime") if t else None)
+            heads.append(h[0].text().strip() if h else None)
+        if dates != NEWS_ORDER:
+            bad(f"index.html news dates are {dates}, expected {NEWS_ORDER}")
+        if heads[:2] != NEWS_HEADINGS:
+            bad(f"index.html first two news headings are {heads[:2]}, expected {NEWS_HEADINGS}")
+
+    # 8. llms.txt knows both addresses.
+    if os.path.exists(llms_path):
+        ltext = open(llms_path, encoding="utf-8").read()
+        if PLAY_URL not in ltext:
+            bad("llms.txt does not contain the Google Play address")
+        if WESTREAK_URL not in ltext:
+            bad(f"llms.txt does not contain {WESTREAK_URL}")
+    else:
+        bad("llms.txt missing")
+
+    if clean:
+        ok("prompt 08: Google Play badge link and unchanged badge file, no 'Coming soon to Google Play', WeStreak block and trademark line on apps.html, two MobileApplication entries in JSON-LD, five news items in order on index.html, llms.txt updated")
+
+
 def main():
     pages = sorted(
         os.path.join(ROOT, f) for f in os.listdir(ROOT) if f.endswith(".html")
@@ -565,6 +705,7 @@ def main():
     check_light_only(pages)
     check_youtube_logo(pages)
     check_site_files(pages)
+    check_prompt08(pages)
 
     for p in passes:
         print("PASS  " + p)

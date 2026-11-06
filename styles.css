@@ -512,6 +512,12 @@ main .wrap > * + * {
   min-height: 44px;
 }
 
+/* Store badges keep their own artwork: sized by height only, nothing added */
+.store-badge img { display: block; height: 60px; width: auto; }
+
+/* Small print such as Google's trademark line */
+.legal-note { margin: 1rem 0 0; font-size: 0.875rem; }
+
 @media (min-width: 640px) {
   .app-card {
     grid-template-columns: 112px minmax(0, 1fr);

@@ -1,4 +1,4 @@
-23 distinct URLs requested while loading every page at every width.
+25 distinct URLs requested while loading every page at every width.
 PASS  requests to any other host: 0
 
 /404.html
@@ -9,6 +9,7 @@ PASS  requests to any other host: 0
 /favicon.svg
 /fonts/AtkinsonHyperlegible-Regular.woff2
 /fonts/SpaceGrotesk-variable.woff2
+/images/google-play-badge.png
 /images/leeam-logo-full.svg
 /images/leeam-logo-one-line.svg
 /images/mesh.svg
@@ -20,6 +21,7 @@ PASS  requests to any other host: 0
 /images/social-instagram.png
 /images/social-tiktok.png
 /images/social-youtube.png
+/images/westreak-icon.png
 /index.html
 /privacy.html
 /site.webmanifest

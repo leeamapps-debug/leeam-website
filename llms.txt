@@ -13,8 +13,10 @@
 ## Apps
 
 - RYX: AI Voice Calendar and Tasks. Tap the orb, say what you need, and RYX puts it in your calendar or your to-do list. It answers questions about your day, finds your free time and reminds you when it matters. It works beautifully with VoiceOver and TalkBack. RYX is made by Leeam Applications.
-- Where to get RYX today: an iPhone beta through Apple TestFlight at https://testflight.apple.com/join/HhPnMHfr. Coming soon to Google Play.
+- Where to get RYX today: Google Play for Android at https://play.google.com/store/apps/details?id=com.ryx.app, and an iPhone beta through Apple TestFlight at https://testflight.apple.com/join/HhPnMHfr. Coming soon to the App Store.
 - RYX website: https://ryxapp.com
+- WeStreak: Habit Tracker for 2. WeStreak is a habit tracker for two people. You and your partner, or a friend, tick off your habits on one shared grid and keep one streak going together. One plan covers you both. WeStreak is made by Leeam Applications and is coming soon to iPhone and Android.
+- WeStreak website: https://westreakapp.com
 
 ## Pages on this website
 

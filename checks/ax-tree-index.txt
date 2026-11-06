@@ -30,6 +30,32 @@ RootWebArea: "Leeam Applications: Apps that work for everyone"
       list
         listitem
           time
+            text: "2 November 2026"
+          heading: "RYX is out now on Google Play." level 3
+            text: "RYX is out now on Google Play."
+          paragraph
+            text: "Our first app, RYX, is now live on"
+            link: "Google Play" -> https://play.google.com/store/apps/details?id=com.ryx.app
+              text: "Google Play"
+            text: "for Android phones. The iPhone version is still with Apple for review, and you can try it early through"
+            link: "TestFlight" -> https://testflight.apple.com/join/HhPnMHfr
+              text: "TestFlight"
+            text: ". Find out more at"
+            link: "ryxapp.com" -> https://ryxapp.com/
+              text: "ryxapp.com"
+            text: "."
+        listitem
+          time
+            text: "30 October 2026"
+          heading: "WeStreak is coming soon." level 3
+            text: "WeStreak is coming soon."
+          paragraph
+            text: "Our next app, WeStreak, is a habit tracker for two people. You and your partner, or a friend, share one grid and keep one streak going together. It's coming soo…"
+            link: "westreakapp.com" -> https://westreakapp.com/
+              text: "westreakapp.com"
+            text: "."
+        listitem
+          time
             text: "14 October 2026"
           heading: "Welcome to our new website." level 3
             text: "Welcome to our new website."

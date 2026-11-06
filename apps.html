@@ -4,12 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Our apps | Leeam Applications</title>
-  <meta name="description" content="The apps made by Leeam Applications, starting with RYX, an AI voice calendar and tasks app for iPhone and Android that works with VoiceOver and TalkBack.">
+  <meta name="description" content="Apps by Leeam Applications: RYX, the AI voice calendar and tasks app that works with VoiceOver and TalkBack, now on Google Play, and WeStreak, a habit tracker for two.">
   <link rel="canonical" href="https://leeamapplications.com/apps.html">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Leeam Applications">
   <meta property="og:title" content="Our apps | Leeam Applications">
-  <meta property="og:description" content="The apps made by Leeam Applications, starting with RYX, an AI voice calendar and tasks app for iPhone and Android that works with VoiceOver and TalkBack.">
+  <meta property="og:description" content="Apps by Leeam Applications: RYX, the AI voice calendar and tasks app that works with VoiceOver and TalkBack, now on Google Play, and WeStreak, a habit tracker for two.">
   <meta property="og:url" content="https://leeamapplications.com/apps.html">
   <meta property="og:image" content="https://leeamapplications.com/og-image.png">
   <meta property="og:image:width" content="1200">
@@ -18,7 +18,7 @@
   <meta property="og:locale" content="en_GB">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Our apps | Leeam Applications">
-  <meta name="twitter:description" content="The apps made by Leeam Applications, starting with RYX, an AI voice calendar and tasks app for iPhone and Android that works with VoiceOver and TalkBack.">
+  <meta name="twitter:description" content="Apps by Leeam Applications: RYX, the AI voice calendar and tasks app that works with VoiceOver and TalkBack, now on Google Play, and WeStreak, a habit tracker for two.">
   <meta name="twitter:image" content="https://leeamapplications.com/og-image.png">
   <meta name="theme-color" content="#FFFFFF">
   <meta name="color-scheme" content="only light">
@@ -48,8 +48,26 @@
         "operatingSystem": "iOS, Android",
         "applicationCategory": "ProductivityApplication",
         "url": "https://ryxapp.com",
+        "installUrl": "https://play.google.com/store/apps/details?id=com.ryx.app",
         "image": "https://leeamapplications.com/images/ryx-icon.png",
         "accessibilityFeature": ["voiceControl", "screenReaderSupport"],
+        "publisher": {
+          "@type": "Organization",
+          "@id": "https://leeamapplications.com/#organization",
+          "name": "Leeam Applications",
+          "url": "https://leeamapplications.com/"
+        }
+      },
+      {
+        "@type": "MobileApplication",
+        "@id": "https://westreakapp.com/#app",
+        "name": "WeStreak",
+        "alternateName": "WeStreak: Habit Tracker for 2",
+        "description": "WeStreak is a habit tracker for two people. You and your partner, or a friend, tick off your habits on one shared grid and keep one streak going together. One plan covers you both.",
+        "operatingSystem": "iOS, Android",
+        "applicationCategory": "HealthApplication",
+        "url": "https://westreakapp.com",
+        "image": "https://leeamapplications.com/images/westreak-icon.png",
         "publisher": {
           "@type": "Organization",
           "@id": "https://leeamapplications.com/#organization",
@@ -93,24 +111,39 @@
           <h2 id="ryx-heading">RYX: AI Voice Calendar and Tasks</h2>
           <p>Tap the orb, say what you need, and RYX puts it in your calendar or your to-do list. It answers questions about your day, finds your free time and reminds you when it matters. It works beautifully with VoiceOver and TalkBack.</p>
           <div class="app-actions">
-            <!-- LAUNCH DAY: replace the three lines below with the official badges.
-                 App Store: download the "Download on the App Store" badge from
-                 https://developer.apple.com/app-store/marketing/guidelines/ and link it to the RYX App Store page.
-                 Google Play: download the "Get it on Google Play" badge from
-                 https://play.google.com/intl/en_us/badges/ and link it to the RYX Google Play page.
-                 Use the badge files unchanged, with alt text "Download on the App Store" and "Get it on Google Play".
-                 Google does not allow its badge to be shown for an app that is only "coming soon", which is why
-                 Google Play is plain text until launch. -->
+            <!-- APP STORE LAUNCH DAY: add the official "Download on the App Store" badge, from
+                 https://developer.apple.com/app-store/marketing/guidelines/, as the first item here,
+                 linked to the RYX App Store page, file unchanged, alt text "Download on the App Store",
+                 using the store-badge class like the Google Play badge. Then remove the TestFlight button
+                 and add a news entry. -->
+            <a class="store-badge" href="https://play.google.com/store/apps/details?id=com.ryx.app"><img src="images/google-play-badge.png" alt="Get it on Google Play" width="478" height="142"></a>
             <a class="button" href="https://testflight.apple.com/join/HhPnMHfr">Join the iPhone beta on TestFlight</a>
-            <p>Coming soon to Google Play</p>
             <a href="https://ryxapp.com">Visit ryxapp.com</a>
           </div>
         </div>
       </article>
       <!-- ===== END OF THE RYX BLOCK ===== -->
 
+      <!-- ===== START OF THE WESTREAK BLOCK ===== -->
+      <article class="panel app-card" aria-labelledby="westreak-heading">
+        <img class="app-icon" src="images/westreak-icon.png" alt="" width="512" height="512">
+        <div>
+          <h2 id="westreak-heading">WeStreak: Habit Tracker for 2</h2>
+          <p>WeStreak is a habit tracker for two people. You and your partner, or a friend, tick off your habits on one shared grid and keep one streak going together. One plan covers you both.</p>
+          <div class="app-actions">
+            <!-- WESTREAK LAUNCH DAY: replace the "Coming soon" line with the official App Store and
+                 Google Play badges, each linked to its store listing, files unchanged, using the
+                 store-badge class. Google does not allow its badge for an app that is only coming soon. -->
+            <p>Coming soon to iPhone and Android</p>
+            <a href="https://westreakapp.com">Visit westreakapp.com</a>
+          </div>
+        </div>
+      </article>
+      <!-- ===== END OF THE WESTREAK BLOCK ===== -->
+
       <div class="panel">
         <p class="more-apps">More apps are on the way.</p>
+        <p class="legal-note">Google Play and the Google Play logo are trademarks of Google LLC.</p>
       </div>
 
     </div>
