@@ -16,6 +16,7 @@
 //   zero-check.txt and zero-after.png   which font draws the digits, and a close-up of the footer year and a news date
 //   social-spacing.txt                  the clear space around the Facebook logo, measured against Meta's rules
 //   contact-names.txt                   whether each account name on the contact page stays on one line at five phone widths
+//   social-linkedin.txt                 the drawn size of LinkedIn's logo on every page, and that its shape and colour are untouched
 //   social-footer-375.png, social-footer-1280.png, social-contact-1280.png   close-ups of the social links, magnified twice
 //
 // Usage:  node scripts/browser-checks.mjs [--axe /path/to/axe.min.js] [--zero-shot zero-before.png]
@@ -488,6 +489,44 @@ async function contactNameLines() {
   }
 }
 
+// ---------- the LinkedIn logo is drawn at the right size and left untouched (prompt 09, 26 November 2026) ----------
+// LinkedIn's brand rules forbid changing the logo's shape or colour. The file is 635 by 540 pixels, sized by
+// height: 28 pixels in the footer and 40 on the contact page. This measures every LinkedIn logo on the page and
+// fails if the file did not load at its real size, the drawn shape is not the file's shape, the height is wrong,
+// or any border, rounding, shadow, filter, background or fading has been put on it.
+const linkedinLines = [];
+async function linkedinLogo(page, width) {
+  const results = await evaluate(`(() => {
+    const out = [];
+    document.querySelectorAll('img[src$="social-linkedin.png"]').forEach((logo) => {
+      const L = logo.getBoundingClientRect();
+      const cs = getComputedStyle(logo);
+      const link = logo.closest('a');
+      const lr = link ? link.getBoundingClientRect() : null;
+      const dressed = [];
+      if (cs.filter !== 'none') dressed.push('filter ' + cs.filter);
+      if (cs.boxShadow !== 'none') dressed.push('shadow');
+      if (parseFloat(cs.borderTopWidth) || parseFloat(cs.borderRightWidth) || parseFloat(cs.borderBottomWidth) || parseFloat(cs.borderLeftWidth)) dressed.push('border');
+      if (parseFloat(cs.borderTopLeftRadius) || parseFloat(cs.borderTopRightRadius) || parseFloat(cs.borderBottomLeftRadius) || parseFloat(cs.borderBottomRightRadius)) dressed.push('rounded corners');
+      if (cs.backgroundColor !== 'rgba(0, 0, 0, 0)' || cs.backgroundImage !== 'none') dressed.push('background');
+      if (cs.opacity !== '1') dressed.push('opacity ' + cs.opacity);
+      if (cs.mixBlendMode !== 'normal') dressed.push('blend mode');
+      out.push({ where: logo.closest('.social-list.large') ? 'contact list' : 'footer',
+        w: Math.round(L.width * 10) / 10, h: Math.round(L.height * 10) / 10,
+        nw: logo.naturalWidth, nh: logo.naturalHeight, dressed,
+        link: lr ? { w: Math.round(lr.width), h: Math.round(lr.height) } : null });
+    });
+    return out;
+  })()`);
+  if (!results.length) linkedinLines.push(`FAIL  ${page} at ${width}px: no LinkedIn logo found`);
+  for (const r of results) {
+    const wantH = r.where === "footer" ? 28 : 40;
+    const shapeOk = r.h > 0 && Math.abs(r.w / r.h - 635 / 540) < 0.01;
+    const ok = r.nw === 635 && r.nh === 540 && shapeOk && Math.abs(r.h - wantH) < 0.1 && r.dressed.length === 0;
+    linkedinLines.push(`${ok ? "PASS" : "FAIL"}  ${page} at ${width}px, ${r.where}: LinkedIn logo drawn ${r.w} by ${r.h} px (file ${r.nw} by ${r.nh}; expected ${wantH} px tall in the file's own shape) inside a ${r.link ? r.link.w + " by " + r.link.h : "missing"} px link; ${r.dressed.length ? "changed by " + r.dressed.join(", ") : "no border, rounding, shadow, filter, background or fading"}`);
+  }
+}
+
 // ---------- run ----------
 const summary = [];
 const tapLines = [];
@@ -505,6 +544,7 @@ for (const page of PAGES) {
       tapLines.push(`${small ? (t.inline ? "note" : "FAIL") : "PASS"}  ${page} at ${width}px: "${t.label}" ${t.w} by ${t.h}${small && t.inline ? " (a link inside a sentence; exempt under WCAG 2.5.8)" : ""}`);
     }
     await facebookClearSpace(page, width);
+    await linkedinLogo(page, width);
     if (page === "index.html") await closeUp("footer .social-list", `social-footer-${width}.png`);
     if (page === "contact.html" && width === 1280) await closeUp(".social-list.large", "social-contact-1280.png");
     if (width === 1280) {
@@ -554,6 +594,7 @@ writeFileSync(join(CHECKS, "overflow.txt"), overflowLines.join("\n") + "\n");
 writeFileSync(join(CHECKS, "tap-sizes.txt"), tapLines.join("\n") + "\n");
 writeFileSync(join(CHECKS, "fonts.txt"), fontLines.join("\n") + "\n");
 writeFileSync(join(CHECKS, "contact-names.txt"), nameLines.join("\n") + "\n");
+writeFileSync(join(CHECKS, "social-linkedin.txt"), linkedinLines.join("\n") + "\n");
 writeFileSync(join(CHECKS, "social-spacing.txt"), (socialLines.length ? socialLines : ["no Facebook logo image found on any page"]).join("\n") + "\n");
 if (axeSource) writeFileSync(join(CHECKS, "axe-summary.txt"), axeSummary.join("\n") + "\n");
 
@@ -565,6 +606,7 @@ const failures = [
   ...zeroLines.filter((l) => l.startsWith("FAIL")),
   ...socialLines.filter((l) => l.startsWith("FAIL")),
   ...nameLines.filter((l) => l.startsWith("FAIL")),
+  ...linkedinLines.filter((l) => l.startsWith("FAIL")),
   ...(socialLines.length ? [] : ["no Facebook logo image found on any page"]),
 ];
 const report =
@@ -581,6 +623,8 @@ const report =
   (socialLines.length ? socialLines.join("\n") : "FAIL  no Facebook logo image found on any page") +
   "\n\naccount names on the contact page stay on one line:\n" +
   nameLines.join("\n") +
+  "\n\nthe LinkedIn logo, its size and that it is untouched:\n" +
+  linkedinLines.join("\n") +
   "\n\n" +
   `RESULT: ${failures.length ? "FAIL" : "PASS"} (${failures.length} failure line(s))\n`;
 writeFileSync(join(CHECKS, "browser-checks-summary.txt"), report);

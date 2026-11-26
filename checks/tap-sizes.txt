@@ -3,6 +3,7 @@ PASS  index.html at 375px: "Home" 74 by 44
 PASS  index.html at 375px: "Apps" 70 by 44
 PASS  index.html at 375px: "Contact" 94 by 44
 PASS  index.html at 375px: "See our apps" 162 by 53
+PASS  index.html at 375px: "Join the WeStreak waiting list" 208 by 51
 note  index.html at 375px: "Google Play" 94 by 22 (a link inside a sentence; exempt under WCAG 2.5.8)
 note  index.html at 375px: "TestFlight" 77 by 22 (a link inside a sentence; exempt under WCAG 2.5.8)
 note  index.html at 375px: "ryxapp.com" 90 by 22 (a link inside a sentence; exempt under WCAG 2.5.8)
@@ -16,11 +17,13 @@ PASS  index.html at 375px: "Leeam Applications on Facebook" 56 by 56
 PASS  index.html at 375px: "Leeam Applications on Instagram" 56 by 56
 PASS  index.html at 375px: "Leeam Applications on TikTok" 56 by 56
 PASS  index.html at 375px: "Leeam Applications on YouTube" 56 by 56
+PASS  index.html at 375px: "Leeam Applications on LinkedIn" 56 by 56
 PASS  index.html at 1280px: "" 178 by 44
 PASS  index.html at 1280px: "Home" 74 by 44
 PASS  index.html at 1280px: "Apps" 70 by 44
 PASS  index.html at 1280px: "Contact" 94 by 44
 PASS  index.html at 1280px: "See our apps" 162 by 53
+note  index.html at 1280px: "Join the WeStreak waiting list" 234 by 22 (a link inside a sentence; exempt under WCAG 2.5.8)
 note  index.html at 1280px: "Google Play" 94 by 22 (a link inside a sentence; exempt under WCAG 2.5.8)
 note  index.html at 1280px: "TestFlight" 77 by 22 (a link inside a sentence; exempt under WCAG 2.5.8)
 note  index.html at 1280px: "ryxapp.com" 90 by 22 (a link inside a sentence; exempt under WCAG 2.5.8)
@@ -34,6 +37,7 @@ PASS  index.html at 1280px: "Leeam Applications on Facebook" 56 by 56
 PASS  index.html at 1280px: "Leeam Applications on Instagram" 56 by 56
 PASS  index.html at 1280px: "Leeam Applications on TikTok" 56 by 56
 PASS  index.html at 1280px: "Leeam Applications on YouTube" 56 by 56
+PASS  index.html at 1280px: "Leeam Applications on LinkedIn" 56 by 56
 PASS  apps.html at 375px: "" 178 by 44
 PASS  apps.html at 375px: "Home" 74 by 44
 PASS  apps.html at 375px: "Apps" 70 by 44
@@ -50,6 +54,7 @@ PASS  apps.html at 375px: "Leeam Applications on Facebook" 56 by 56
 PASS  apps.html at 375px: "Leeam Applications on Instagram" 56 by 56
 PASS  apps.html at 375px: "Leeam Applications on TikTok" 56 by 56
 PASS  apps.html at 375px: "Leeam Applications on YouTube" 56 by 56
+PASS  apps.html at 375px: "Leeam Applications on LinkedIn" 56 by 56
 PASS  apps.html at 1280px: "" 178 by 44
 PASS  apps.html at 1280px: "Home" 74 by 44
 PASS  apps.html at 1280px: "Apps" 70 by 44
@@ -66,6 +71,7 @@ PASS  apps.html at 1280px: "Leeam Applications on Facebook" 56 by 56
 PASS  apps.html at 1280px: "Leeam Applications on Instagram" 56 by 56
 PASS  apps.html at 1280px: "Leeam Applications on TikTok" 56 by 56
 PASS  apps.html at 1280px: "Leeam Applications on YouTube" 56 by 56
+PASS  apps.html at 1280px: "Leeam Applications on LinkedIn" 56 by 56
 PASS  contact.html at 375px: "" 178 by 44
 PASS  contact.html at 375px: "Home" 74 by 44
 PASS  contact.html at 375px: "Apps" 70 by 44
@@ -75,6 +81,7 @@ PASS  contact.html at 375px: "Leeam Applications on Facebook" 211 by 60
 PASS  contact.html at 375px: "Leeam Applications on Instagram" 211 by 60
 PASS  contact.html at 375px: "Leeam Applications on TikTok" 152 by 60
 PASS  contact.html at 375px: "Leeam Applications on YouTube" 231 by 60
+PASS  contact.html at 375px: "Leeam Applications on LinkedIn" 210 by 60
 PASS  contact.html at 375px: "Apps" 56 by 44
 PASS  contact.html at 375px: "Contact" 82 by 44
 PASS  contact.html at 375px: "Privacy" 76 by 44
@@ -83,6 +90,7 @@ PASS  contact.html at 375px: "Leeam Applications on Facebook" 56 by 56
 PASS  contact.html at 375px: "Leeam Applications on Instagram" 56 by 56
 PASS  contact.html at 375px: "Leeam Applications on TikTok" 56 by 56
 PASS  contact.html at 375px: "Leeam Applications on YouTube" 56 by 56
+PASS  contact.html at 375px: "Leeam Applications on LinkedIn" 56 by 56
 PASS  contact.html at 1280px: "" 178 by 44
 PASS  contact.html at 1280px: "Home" 74 by 44
 PASS  contact.html at 1280px: "Apps" 70 by 44
@@ -92,6 +100,7 @@ PASS  contact.html at 1280px: "Leeam Applications on Facebook" 267 by 60
 PASS  contact.html at 1280px: "Leeam Applications on Instagram" 268 by 60
 PASS  contact.html at 1280px: "Leeam Applications on TikTok" 206 by 60
 PASS  contact.html at 1280px: "Leeam Applications on YouTube" 297 by 60
+PASS  contact.html at 1280px: "Leeam Applications on LinkedIn" 274 by 60
 PASS  contact.html at 1280px: "Apps" 56 by 44
 PASS  contact.html at 1280px: "Contact" 82 by 44
 PASS  contact.html at 1280px: "Privacy" 76 by 44
@@ -100,6 +109,7 @@ PASS  contact.html at 1280px: "Leeam Applications on Facebook" 56 by 56
 PASS  contact.html at 1280px: "Leeam Applications on Instagram" 56 by 56
 PASS  contact.html at 1280px: "Leeam Applications on TikTok" 56 by 56
 PASS  contact.html at 1280px: "Leeam Applications on YouTube" 56 by 56
+PASS  contact.html at 1280px: "Leeam Applications on LinkedIn" 56 by 56
 PASS  accessibility.html at 375px: "" 178 by 44
 PASS  accessibility.html at 375px: "Home" 74 by 44
 PASS  accessibility.html at 375px: "Apps" 70 by 44
@@ -113,6 +123,7 @@ PASS  accessibility.html at 375px: "Leeam Applications on Facebook" 56 by 56
 PASS  accessibility.html at 375px: "Leeam Applications on Instagram" 56 by 56
 PASS  accessibility.html at 375px: "Leeam Applications on TikTok" 56 by 56
 PASS  accessibility.html at 375px: "Leeam Applications on YouTube" 56 by 56
+PASS  accessibility.html at 375px: "Leeam Applications on LinkedIn" 56 by 56
 PASS  accessibility.html at 1280px: "" 178 by 44
 PASS  accessibility.html at 1280px: "Home" 74 by 44
 PASS  accessibility.html at 1280px: "Apps" 70 by 44
@@ -126,6 +137,7 @@ PASS  accessibility.html at 1280px: "Leeam Applications on Facebook" 56 by 56
 PASS  accessibility.html at 1280px: "Leeam Applications on Instagram" 56 by 56
 PASS  accessibility.html at 1280px: "Leeam Applications on TikTok" 56 by 56
 PASS  accessibility.html at 1280px: "Leeam Applications on YouTube" 56 by 56
+PASS  accessibility.html at 1280px: "Leeam Applications on LinkedIn" 56 by 56
 PASS  privacy.html at 375px: "" 178 by 44
 PASS  privacy.html at 375px: "Home" 74 by 44
 PASS  privacy.html at 375px: "Apps" 70 by 44
@@ -143,6 +155,7 @@ PASS  privacy.html at 375px: "Leeam Applications on Facebook" 56 by 56
 PASS  privacy.html at 375px: "Leeam Applications on Instagram" 56 by 56
 PASS  privacy.html at 375px: "Leeam Applications on TikTok" 56 by 56
 PASS  privacy.html at 375px: "Leeam Applications on YouTube" 56 by 56
+PASS  privacy.html at 375px: "Leeam Applications on LinkedIn" 56 by 56
 PASS  privacy.html at 1280px: "" 178 by 44
 PASS  privacy.html at 1280px: "Home" 74 by 44
 PASS  privacy.html at 1280px: "Apps" 70 by 44
@@ -160,6 +173,7 @@ PASS  privacy.html at 1280px: "Leeam Applications on Facebook" 56 by 56
 PASS  privacy.html at 1280px: "Leeam Applications on Instagram" 56 by 56
 PASS  privacy.html at 1280px: "Leeam Applications on TikTok" 56 by 56
 PASS  privacy.html at 1280px: "Leeam Applications on YouTube" 56 by 56
+PASS  privacy.html at 1280px: "Leeam Applications on LinkedIn" 56 by 56
 PASS  404.html at 375px: "" 178 by 44
 PASS  404.html at 375px: "Home" 74 by 44
 PASS  404.html at 375px: "Apps" 70 by 44
@@ -174,6 +188,7 @@ PASS  404.html at 375px: "Leeam Applications on Facebook" 56 by 56
 PASS  404.html at 375px: "Leeam Applications on Instagram" 56 by 56
 PASS  404.html at 375px: "Leeam Applications on TikTok" 56 by 56
 PASS  404.html at 375px: "Leeam Applications on YouTube" 56 by 56
+PASS  404.html at 375px: "Leeam Applications on LinkedIn" 56 by 56
 PASS  404.html at 1280px: "" 178 by 44
 PASS  404.html at 1280px: "Home" 74 by 44
 PASS  404.html at 1280px: "Apps" 70 by 44
@@ -188,3 +203,4 @@ PASS  404.html at 1280px: "Leeam Applications on Facebook" 56 by 56
 PASS  404.html at 1280px: "Leeam Applications on Instagram" 56 by 56
 PASS  404.html at 1280px: "Leeam Applications on TikTok" 56 by 56
 PASS  404.html at 1280px: "Leeam Applications on YouTube" 56 by 56
+PASS  404.html at 1280px: "Leeam Applications on LinkedIn" 56 by 56

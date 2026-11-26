@@ -10,6 +10,15 @@ PASS  contrast deep orange links on the grey page: #9A3800 on #D9DCE1 is 5.20:1 
 PASS  contrast deep orange links on white panels: #9A3800 on #FFFFFF is 7.14:1 (needs 4.5:1)
 PASS  light only: every page has the color-scheme meta tag saying only light, and :root says color-scheme: only light
 PASS  YouTube logo: images/social-youtube.png is cropped to its visible logo (110 by 79) and every YouTube img tag carries that size
+PASS  prompt 08: Google Play badge link and unchanged badge file, no 'Coming soon to Google Play', WeStreak block and trademark line on apps.html, two MobileApplication entries in JSON-LD, the five prompt 08 news items in order on index.html, llms.txt updated
+PASS  prompt 09, check 1: images/social-linkedin.png exists and matches LinkedIn's official file byte for byte
+PASS  prompt 09, check 2: all six pages end their footer social list with the LinkedIn link, logo only, named by aria-label
+PASS  prompt 09, check 3: contact.html's large social list ends with the LinkedIn logo followed by 'Leeam Applications'
+PASS  prompt 09, check 4: index.html JSON-LD parses and its sameAs list ends with the LinkedIn address
+PASS  prompt 09, check 5: index.html has six news items in order, led by 'Join the WeStreak waiting list.' with its link to the waiting list
+PASS  prompt 09, check 6: no page contains 'PLACEHOLDER:' and index.html keeps its three 'PLACEHOLDER PHOTO' comments
+PASS  prompt 09, check 7: no page's footer comment says 'while Liam asks TikTok'
+PASS  prompt 09, check 8: llms.txt contains the LinkedIn address
 
-6 page(s) checked, 12 pass line(s), 0 failure(s)
+6 page(s) checked, 21 pass line(s), 0 failure(s)
 RESULT: PASS

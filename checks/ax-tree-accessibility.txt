@@ -55,4 +55,6 @@ RootWebArea: "Accessibility | Leeam Applications"
         link: "Leeam Applications on TikTok" -> https://www.tiktok.com/@leeamapps
       listitem
         link: "Leeam Applications on YouTube" -> https://www.youtube.com/@LeeamApplications
+      listitem
+        link: "Leeam Applications on LinkedIn" -> https://www.linkedin.com/company/leeamapplications/
     text: "© 2026 Leeam Applications"

@@ -673,10 +673,12 @@ def check_prompt08(pages):
             h = [n for n in li.iter() if n.tag == "h3"]
             dates.append(t[0].attrs.get("datetime") if t else None)
             heads.append(h[0].text().strip() if h else None)
-        if dates != NEWS_ORDER:
-            bad(f"index.html news dates are {dates}, expected {NEWS_ORDER}")
-        if heads[:2] != NEWS_HEADINGS:
-            bad(f"index.html first two news headings are {heads[:2]}, expected {NEWS_HEADINGS}")
+        # Prompt 09 (26 November 2026) added a newer item above these five, so this looks at the last
+        # five items of the list; check_prompt09 checks the whole list.
+        if dates[-5:] != NEWS_ORDER:
+            bad(f"index.html last five news dates are {dates[-5:]}, expected {NEWS_ORDER}")
+        if heads[-5:-3] != NEWS_HEADINGS:
+            bad(f"index.html headings of the 2 November and 30 October news items are {heads[-5:-3]}, expected {NEWS_HEADINGS}")
 
     # 8. llms.txt knows both addresses.
     if os.path.exists(llms_path):
@@ -689,7 +691,183 @@ def check_prompt08(pages):
         bad("llms.txt missing")
 
     if clean:
-        ok("prompt 08: Google Play badge link and unchanged badge file, no 'Coming soon to Google Play', WeStreak block and trademark line on apps.html, two MobileApplication entries in JSON-LD, five news items in order on index.html, llms.txt updated")
+        ok("prompt 08: Google Play badge link and unchanged badge file, no 'Coming soon to Google Play', WeStreak block and trademark line on apps.html, two MobileApplication entries in JSON-LD, the five prompt 08 news items in order on index.html, llms.txt updated")
+
+
+# Prompt 09 (26 November 2026): the LinkedIn company page joins the social links, with LinkedIn's
+# official blue [in] logo (file unchanged); the home page gets the WeStreak waiting list news item;
+# the three go-live PLACEHOLDER comments go, because the dates beside them are the real ones.
+LINKEDIN_URL = "https://www.linkedin.com/company/leeamapplications/"
+LINKEDIN_LABEL = "Leeam Applications on LinkedIn"
+LINKEDIN_IMAGE = "images/social-linkedin.png"
+LINKEDIN_SHA256 = "3c0149f26168b5fe0f43e68664abe40341a6443b3cd435d18a73e12f64f8b600"
+WAITING_LIST_URL = "https://westreakapp.com/#waiting-list"
+NEWS_ORDER_09 = ["2026-11-26", "2026-11-02", "2026-10-30", "2026-10-14", "2026-10-12", "2026-09-30"]
+
+
+def check_prompt09(pages):
+    def has_class(node, cls):
+        return cls in node.attrs.get("class", "").split()
+
+    def inside(node, tag):
+        n = node.parent
+        while n is not None:
+            if n.tag == tag:
+                return True
+            n = n.parent
+        return False
+
+    def linkedin_item_problems(name, ul, want_span):
+        """The last li of the list must hold the LinkedIn link, built exactly as agreed."""
+        problems = []
+        items = [c for c in ul.children if c.tag == "li"]
+        if not items:
+            return [f"{name}: the list has no items"]
+        links = [c for c in items[-1].children if c.tag == "a"]
+        if len(links) != 1 or links[0].attrs.get("href") != LINKEDIN_URL:
+            return [f"{name}: the last item is not a link to {LINKEDIN_URL}"]
+        a = links[0]
+        if a.attrs.get("aria-label") != LINKEDIN_LABEL:
+            problems.append(f"{name}: LinkedIn link aria-label is {a.attrs.get('aria-label')!r}, expected {LINKEDIN_LABEL!r}")
+        kinds = [c.tag for c in a.children]
+        loose_text = "".join(a.text_parts).strip()
+        want_kinds = ["img", "span"] if want_span else ["img"]
+        if kinds != want_kinds or loose_text:
+            problems.append(f"{name}: LinkedIn link holds {kinds} and loose text {loose_text!r}, expected only {want_kinds}")
+            return problems
+        img = a.children[0]
+        # 404.html can be served from any address, so its image paths start with a slash.
+        src = "/" + LINKEDIN_IMAGE if name.startswith("404.html") else LINKEDIN_IMAGE
+        want = {"src": src, "alt": "", "width": "635", "height": "540"}
+        for k, v in want.items():
+            if img.attrs.get(k) != v:
+                problems.append(f"{name}: LinkedIn img {k} is {img.attrs.get(k)!r}, expected {v!r}")
+        if want_span and a.children[1].text() != "Leeam Applications":
+            problems.append(f"{name}: the name beside the LinkedIn logo is {a.children[1].text()!r}, expected 'Leeam Applications'")
+        return problems
+
+    def report(number, problems, good):
+        if problems:
+            for msg in problems:
+                fail(f"prompt 09, check {number}: {msg}")
+        else:
+            ok(f"prompt 09, check {number}: {good}")
+
+    parsed = {os.path.relpath(p, ROOT): parse(p) for p in pages}
+
+    # 1. The logo file is there, byte for byte as LinkedIn supplies it.
+    problems = []
+    img_path = os.path.join(ROOT, LINKEDIN_IMAGE)
+    if not os.path.exists(img_path):
+        problems.append(f"{LINKEDIN_IMAGE} is missing")
+    elif sha256_of(img_path) != LINKEDIN_SHA256:
+        problems.append(f"{LINKEDIN_IMAGE} has been changed (SHA-256 does not match LinkedIn's file)")
+    report(1, problems, f"{LINKEDIN_IMAGE} exists and matches LinkedIn's official file byte for byte")
+
+    # 2. Every page's footer social list ends with the logo-only LinkedIn link.
+    problems = []
+    for name, (root, raw) in parsed.items():
+        lists = [n for n in find_all(root, "ul")
+                 if has_class(n, "social-list") and not has_class(n, "large") and inside(n, "footer")]
+        if len(lists) != 1:
+            problems.append(f"{name}: found {len(lists)} footer social lists, expected 1")
+            continue
+        problems += linkedin_item_problems(name + " footer", lists[0], want_span=False)
+    if len(parsed) != 6:
+        problems.append(f"{len(parsed)} pages found, expected 6")
+    report(2, problems, "all six pages end their footer social list with the LinkedIn link, logo only, named by aria-label")
+
+    # 3. The contact page's large list ends with the LinkedIn row: logo, then the page's name.
+    problems = []
+    if "contact.html" not in parsed:
+        problems.append("contact.html missing")
+    else:
+        lists = [n for n in find_all(parsed["contact.html"][0], "ul")
+                 if has_class(n, "social-list") and has_class(n, "large")]
+        if len(lists) != 1:
+            problems.append(f"contact.html: found {len(lists)} large social lists, expected 1")
+        else:
+            problems += linkedin_item_problems("contact.html large list", lists[0], want_span=True)
+    report(3, problems, "contact.html's large social list ends with the LinkedIn logo followed by 'Leeam Applications'")
+
+    # 4. The home page's JSON-LD parses and its sameAs list ends with the LinkedIn address.
+    problems = []
+    same_as = None
+    iroot = parsed["index.html"][0] if "index.html" in parsed else None
+    if iroot is None:
+        problems.append("index.html missing")
+    else:
+        for s in find_all(iroot, "script"):
+            if s.attrs.get("type") != "application/ld+json":
+                continue
+            try:
+                data = json.loads(s.text())
+            except json.JSONDecodeError as e:
+                problems.append(f"index.html JSON-LD does not parse ({e})")
+                continue
+            for item in data.get("@graph", []) if isinstance(data, dict) else []:
+                if isinstance(item, dict) and "sameAs" in item:
+                    same_as = item["sameAs"]
+        if not problems:
+            if not isinstance(same_as, list) or not same_as:
+                problems.append("index.html JSON-LD has no sameAs list")
+            elif same_as[-1] != LINKEDIN_URL:
+                problems.append(f"index.html JSON-LD sameAs ends with {same_as[-1]!r}, expected {LINKEDIN_URL!r}")
+    report(4, problems, "index.html JSON-LD parses and its sameAs list ends with the LinkedIn address")
+
+    # 5. The news list: six items in order, the waiting list item first.
+    problems = []
+    if iroot is not None:
+        ols = [n for n in find_all(iroot, "ol") if has_class(n, "news-list")]
+        if not ols:
+            problems.append("index.html has no ol.news-list")
+        else:
+            items = [c for c in ols[0].children if c.tag == "li"]
+            dates = []
+            for li in items:
+                t = [n for n in li.iter() if n.tag == "time"]
+                dates.append(t[0].attrs.get("datetime") if t else None)
+            if dates != NEWS_ORDER_09:
+                problems.append(f"index.html news dates are {dates}, expected {NEWS_ORDER_09}")
+            if items:
+                first = items[0]
+                h = [n.text() for n in first.iter() if n.tag == "h3"]
+                if h != ["Join the WeStreak waiting list."]:
+                    problems.append(f"index.html first news heading is {h}, expected 'Join the WeStreak waiting list.'")
+                links = [n for n in first.iter() if n.tag == "a" and n.attrs.get("href") == WAITING_LIST_URL]
+                if len(links) != 1:
+                    problems.append(f"index.html first news item has {len(links)} links to {WAITING_LIST_URL}, expected 1")
+                elif links[0].text() != "Join the WeStreak waiting list":
+                    problems.append(f"index.html waiting list link text is {links[0].text()!r}, expected 'Join the WeStreak waiting list'")
+    else:
+        problems.append("index.html missing")
+    report(5, problems, "index.html has six news items in order, led by 'Join the WeStreak waiting list.' with its link to the waiting list")
+
+    # 6. The go-live PLACEHOLDER comments are gone; the three PLACEHOLDER PHOTO comments stay.
+    problems = []
+    for name, (root, raw) in parsed.items():
+        n = raw.count("PLACEHOLDER:")
+        if n:
+            problems.append(f"{name} still contains 'PLACEHOLDER:' {n} time(s)")
+    if "index.html" in parsed:
+        photos = parsed["index.html"][1].count("PLACEHOLDER PHOTO")
+        if photos != 3:
+            problems.append(f"index.html has {photos} 'PLACEHOLDER PHOTO' comments, expected 3")
+    report(6, problems, "no page contains 'PLACEHOLDER:' and index.html keeps its three 'PLACEHOLDER PHOTO' comments")
+
+    # 7. The footer comment no longer says the TikTok logo is waiting on permission.
+    problems = [f"{name} still contains 'while Liam asks TikTok'"
+                for name, (root, raw) in parsed.items() if "while Liam asks TikTok" in raw]
+    report(7, problems, "no page's footer comment says 'while Liam asks TikTok'")
+
+    # 8. llms.txt lists the LinkedIn page.
+    problems = []
+    llms_path = os.path.join(ROOT, "llms.txt")
+    if not os.path.exists(llms_path):
+        problems.append("llms.txt missing")
+    elif LINKEDIN_URL not in open(llms_path, encoding="utf-8").read():
+        problems.append(f"llms.txt does not contain {LINKEDIN_URL}")
+    report(8, problems, "llms.txt contains the LinkedIn address")
 
 
 def main():
@@ -706,6 +884,7 @@ def main():
     check_youtube_logo(pages)
     check_site_files(pages)
     check_prompt08(pages)
+    check_prompt09(pages)
 
     for p in passes:
         print("PASS  " + p)

@@ -1,4 +1,4 @@
-25 distinct URLs requested while loading every page at every width.
+26 distinct URLs requested while loading every page at every width.
 PASS  requests to any other host: 0
 
 /404.html
@@ -19,6 +19,7 @@ PASS  requests to any other host: 0
 /images/ryx-icon.png
 /images/social-facebook.png
 /images/social-instagram.png
+/images/social-linkedin.png
 /images/social-tiktok.png
 /images/social-youtube.png
 /images/westreak-icon.png

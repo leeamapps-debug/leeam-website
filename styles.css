@@ -621,6 +621,10 @@ main .wrap > * + * {
   height: 40px;
 }
 
+/* The LinkedIn logo (prompt 09, 26 November 2026) is wider than tall (635 by 540), so it is sized by height like YouTube. */
+.social-list img[src$="social-linkedin.png"] { width: auto; height: 28px; }
+.social-list.large img[src$="social-linkedin.png"] { width: auto; height: 40px; }
+
 .social-list.large span {
   overflow-wrap: anywhere;
 }
