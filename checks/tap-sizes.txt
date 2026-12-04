@@ -3,6 +3,9 @@ PASS  index.html at 375px: "Home" 74 by 44
 PASS  index.html at 375px: "Apps" 70 by 44
 PASS  index.html at 375px: "Contact" 94 by 44
 PASS  index.html at 375px: "See our apps" 162 by 53
+note  index.html at 375px: "App Store" 79 by 22 (a link inside a sentence; exempt under WCAG 2.5.8)
+note  index.html at 375px: "Google Play" 94 by 22 (a link inside a sentence; exempt under WCAG 2.5.8)
+note  index.html at 375px: "ryxapp.com" 90 by 22 (a link inside a sentence; exempt under WCAG 2.5.8)
 PASS  index.html at 375px: "Join the WeStreak waiting list" 208 by 51
 note  index.html at 375px: "Google Play" 94 by 22 (a link inside a sentence; exempt under WCAG 2.5.8)
 note  index.html at 375px: "TestFlight" 77 by 22 (a link inside a sentence; exempt under WCAG 2.5.8)
@@ -23,6 +26,9 @@ PASS  index.html at 1280px: "Home" 74 by 44
 PASS  index.html at 1280px: "Apps" 70 by 44
 PASS  index.html at 1280px: "Contact" 94 by 44
 PASS  index.html at 1280px: "See our apps" 162 by 53
+note  index.html at 1280px: "App Store" 79 by 22 (a link inside a sentence; exempt under WCAG 2.5.8)
+note  index.html at 1280px: "Google Play" 94 by 22 (a link inside a sentence; exempt under WCAG 2.5.8)
+note  index.html at 1280px: "ryxapp.com" 90 by 22 (a link inside a sentence; exempt under WCAG 2.5.8)
 note  index.html at 1280px: "Join the WeStreak waiting list" 234 by 22 (a link inside a sentence; exempt under WCAG 2.5.8)
 note  index.html at 1280px: "Google Play" 94 by 22 (a link inside a sentence; exempt under WCAG 2.5.8)
 note  index.html at 1280px: "TestFlight" 77 by 22 (a link inside a sentence; exempt under WCAG 2.5.8)
@@ -42,8 +48,8 @@ PASS  apps.html at 375px: "" 178 by 44
 PASS  apps.html at 375px: "Home" 74 by 44
 PASS  apps.html at 375px: "Apps" 70 by 44
 PASS  apps.html at 375px: "Contact" 94 by 44
+PASS  apps.html at 375px: "" 179 by 60
 PASS  apps.html at 375px: "" 202 by 60
-PASS  apps.html at 375px: "Join the iPhone beta on TestFlight" 293 by 81
 PASS  apps.html at 375px: "Visit ryxapp.com" 130 by 44
 PASS  apps.html at 375px: "Visit westreakapp.com" 177 by 44
 PASS  apps.html at 375px: "Apps" 56 by 44
@@ -59,8 +65,8 @@ PASS  apps.html at 1280px: "" 178 by 44
 PASS  apps.html at 1280px: "Home" 74 by 44
 PASS  apps.html at 1280px: "Apps" 70 by 44
 PASS  apps.html at 1280px: "Contact" 94 by 44
+PASS  apps.html at 1280px: "" 179 by 60
 PASS  apps.html at 1280px: "" 202 by 60
-PASS  apps.html at 1280px: "Join the iPhone beta on TestFlight" 343 by 53
 PASS  apps.html at 1280px: "Visit ryxapp.com" 130 by 44
 PASS  apps.html at 1280px: "Visit westreakapp.com" 177 by 44
 PASS  apps.html at 1280px: "Apps" 56 by 44

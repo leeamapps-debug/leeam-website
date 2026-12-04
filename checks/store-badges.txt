@@ -1,0 +1,8 @@
+PASS  apps.html at 375px: App Store badge ("Download on the App Store") drawn 179.5 by 60 px in the file's own shape; its link's tap area is 179.5 by 60 px; no border, rounding, shadow, filter, background or fading
+PASS  apps.html at 375px: Google Play badge ("Get it on Google Play") drawn 202 by 60 px in the file's own shape; its link's tap area is 202 by 60 px; no border, rounding, shadow, filter, background or fading
+PASS  apps.html at 375px: App Store badge is 60 px tall and Google Play badge is 60 px tall (they must be the same height, so neither is smaller than the other)
+PASS  apps.html at 375px: the badges sit stacked, one above the other, App Store badge first
+PASS  apps.html at 1280px: App Store badge ("Download on the App Store") drawn 179.5 by 60 px in the file's own shape; its link's tap area is 179.5 by 60 px; no border, rounding, shadow, filter, background or fading
+PASS  apps.html at 1280px: Google Play badge ("Get it on Google Play") drawn 202 by 60 px in the file's own shape; its link's tap area is 202 by 60 px; no border, rounding, shadow, filter, background or fading
+PASS  apps.html at 1280px: App Store badge is 60 px tall and Google Play badge is 60 px tall (they must be the same height, so neither is smaller than the other)
+PASS  apps.html at 1280px: the badges sit side by side on one row, App Store badge first

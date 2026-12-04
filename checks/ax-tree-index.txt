@@ -30,6 +30,22 @@ RootWebArea: "Leeam Applications: Apps that work for everyone"
       list
         listitem
           time
+            text: "2 December 2026"
+          heading: "RYX is out now on the App Store." level 3
+            text: "RYX is out now on the App Store."
+          paragraph
+            text: "Our first app, RYX, is now live on the"
+            link: "App Store" -> https://apps.apple.com/app/id6795092612
+              text: "App Store"
+            text: "for iPhone, and it's already on"
+            link: "Google Play" -> https://play.google.com/store/apps/details?id=com.ryx.app
+              text: "Google Play"
+            text: "for Android. Tap the orb, say what you need, and RYX puts it in your calendar or your to-do list. It works beautifully with VoiceOver and TalkBack. Download it …"
+            link: "ryxapp.com" -> https://ryxapp.com/
+              text: "ryxapp.com"
+            text: "."
+        listitem
+          time
             text: "26 November 2026"
           heading: "Join the WeStreak waiting list." level 3
             text: "Join the WeStreak waiting list."

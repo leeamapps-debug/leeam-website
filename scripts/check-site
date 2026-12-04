@@ -654,7 +654,10 @@ def check_prompt08(pages):
         bad(f"apps.html JSON-LD has {len(apps_ld)} MobileApplication entries, expected 2")
     ryx = [a for a in apps_ld if a.get("name") == "RYX"]
     ws = [a for a in apps_ld if a.get("name") == "WeStreak"]
-    if not ryx or ryx[0].get("installUrl") != PLAY_URL:
+    # Prompt 10 (4 December 2026) made installUrl a list of both stores, so this accepts the Google
+    # Play address on its own or a list that includes it; check_prompt10 checks the exact list.
+    install = ryx[0].get("installUrl") if ryx else None
+    if not (install == PLAY_URL or (isinstance(install, list) and PLAY_URL in install)):
         bad(f"apps.html JSON-LD: RYX has no installUrl of {PLAY_URL}")
     if not ws or ws[0].get("url") != WESTREAK_URL:
         bad(f"apps.html JSON-LD: WeStreak has no url of {WESTREAK_URL}")
@@ -815,7 +818,7 @@ def check_prompt09(pages):
                 problems.append(f"index.html JSON-LD sameAs ends with {same_as[-1]!r}, expected {LINKEDIN_URL!r}")
     report(4, problems, "index.html JSON-LD parses and its sameAs list ends with the LinkedIn address")
 
-    # 5. The news list: six items in order, the waiting list item first.
+    # 5. The news list: the six prompt 09 items in order, the waiting list item leading them.
     problems = []
     if iroot is not None:
         ols = [n for n in find_all(iroot, "ol") if has_class(n, "news-list")]
@@ -827,21 +830,25 @@ def check_prompt09(pages):
             for li in items:
                 t = [n for n in li.iter() if n.tag == "time"]
                 dates.append(t[0].attrs.get("datetime") if t else None)
+            # Prompt 10 (4 December 2026) added a newer item above these six, so this looks at the
+            # last six items of the list; check_prompt10 checks the whole list.
+            items = items[-6:]
+            dates = dates[-6:]
             if dates != NEWS_ORDER_09:
-                problems.append(f"index.html news dates are {dates}, expected {NEWS_ORDER_09}")
+                problems.append(f"index.html last six news dates are {dates}, expected {NEWS_ORDER_09}")
             if items:
                 first = items[0]
                 h = [n.text() for n in first.iter() if n.tag == "h3"]
                 if h != ["Join the WeStreak waiting list."]:
-                    problems.append(f"index.html first news heading is {h}, expected 'Join the WeStreak waiting list.'")
+                    problems.append(f"index.html heading of the 26 November news item is {h}, expected 'Join the WeStreak waiting list.'")
                 links = [n for n in first.iter() if n.tag == "a" and n.attrs.get("href") == WAITING_LIST_URL]
                 if len(links) != 1:
-                    problems.append(f"index.html first news item has {len(links)} links to {WAITING_LIST_URL}, expected 1")
+                    problems.append(f"index.html 26 November news item has {len(links)} links to {WAITING_LIST_URL}, expected 1")
                 elif links[0].text() != "Join the WeStreak waiting list":
                     problems.append(f"index.html waiting list link text is {links[0].text()!r}, expected 'Join the WeStreak waiting list'")
     else:
         problems.append("index.html missing")
-    report(5, problems, "index.html has six news items in order, led by 'Join the WeStreak waiting list.' with its link to the waiting list")
+    report(5, problems, "index.html's last six news items are in order, led by 'Join the WeStreak waiting list.' with its link to the waiting list")
 
     # 6. The go-live PLACEHOLDER comments are gone; the three PLACEHOLDER PHOTO comments stay.
     problems = []
@@ -870,6 +877,189 @@ def check_prompt09(pages):
     report(8, problems, "llms.txt contains the LinkedIn address")
 
 
+# Prompt 10 (4 December 2026): Apple approved RYX on 2 December 2026, so the apps page carries
+# Apple's official black "Download on the App Store" badge (file unchanged, first in the row),
+# the TestFlight button goes, and the home page gets a news entry. The badge file came from
+# Apple's own toolbox, the one Apple's marketing guidelines page links to:
+# https://toolbox.marketingtools.apple.com/api/v2/badges/download-on-the-app-store/black/en-us
+APP_STORE_URL = "https://apps.apple.com/app/id6795092612"
+APP_STORE_BADGE = "images/app-store-badge.svg"
+APP_STORE_BADGE_SHA256 = "a26fc5b38380272c92e9019a2eb8b45542a66814b3e2b203772db8904b9fb99f"
+APP_STORE_ALT = "Download on the App Store"
+RYX_SITE_URL = "https://ryxapp.com"
+APPLE_TRADEMARK_LINE = ("Apple and the Apple logo are trademarks of Apple Inc., registered in the U.S. "
+                        "and other countries and regions. App Store is a service mark of Apple Inc.")
+STORES_PHRASE = "now on the App Store and Google Play,"
+NEWS_ORDER_10 = ["2026-12-02", "2026-11-26", "2026-11-02", "2026-10-30", "2026-10-14", "2026-10-12", "2026-09-30"]
+NEWS_HEADING_10 = "RYX is out now on the App Store."
+NEWS_HTML_10 = ('<p>Our first app, RYX, is now live on the <a href="' + APP_STORE_URL + '">App Store</a> for iPhone, '
+                'and it\'s already on <a href="' + PLAY_URL + '">Google Play</a> for Android. Tap the orb, say what '
+                'you need, and RYX puts it in your calendar or your to-do list. It works beautifully with VoiceOver '
+                'and TalkBack. Download it from the App Store or Google Play, and find out more at '
+                '<a href="' + RYX_SITE_URL + '">ryxapp.com</a>.</p>')
+LLMS_RYX_LINE = ("- Where to get RYX today: the App Store for iPhone at " + APP_STORE_URL +
+                 ", and Google Play for Android at " + PLAY_URL + ".")
+
+
+def check_prompt10(pages):
+    def has_class(node, cls):
+        return cls in node.attrs.get("class", "").split()
+
+    def report(number, problems, good):
+        if problems:
+            for msg in problems:
+                fail(f"prompt 10, check {number}: {msg}")
+        else:
+            ok(f"prompt 10, check {number}: {good}")
+
+    apps_path = os.path.join(ROOT, "apps.html")
+    index_path = os.path.join(ROOT, "index.html")
+    llms_path = os.path.join(ROOT, "llms.txt")
+    root, raw = parse(apps_path)
+
+    # 1. Apple's badge file is there, byte for byte as Apple supplies it.
+    problems = []
+    badge_path = os.path.join(ROOT, APP_STORE_BADGE)
+    if not os.path.exists(badge_path):
+        problems.append(f"{APP_STORE_BADGE} is missing")
+    else:
+        with open(badge_path, "rb") as f:
+            start = f.read(64)
+        if not start.lstrip().startswith(b"<svg"):
+            problems.append(f"{APP_STORE_BADGE} does not begin with an svg element")
+        if sha256_of(badge_path) != APP_STORE_BADGE_SHA256:
+            problems.append(f"{APP_STORE_BADGE} has been changed (SHA-256 does not match Apple's file)")
+    report(1, problems, f"{APP_STORE_BADGE} exists, begins with an svg element and matches Apple's official file byte for byte")
+
+    # 2. The RYX block's row of actions: App Store badge, Google Play badge, ryxapp.com, in that order.
+    problems = []
+    arts = [n for n in find_all(root, "article") if n.attrs.get("aria-labelledby") == "ryx-heading"]
+    rows = [n for n in arts[0].iter() if n.tag == "div" and has_class(n, "app-actions")] if arts else []
+    if len(rows) != 1:
+        problems.append(f"apps.html: found {len(rows)} app-actions rows in the RYX block, expected 1")
+    else:
+        kids = rows[0].children
+        hrefs = [c.attrs.get("href") if c.tag == "a" else f"<{c.tag}>" for c in kids]
+        want_hrefs = [APP_STORE_URL, PLAY_URL, RYX_SITE_URL]
+        if hrefs != want_hrefs:
+            problems.append(f"apps.html: the RYX block's actions are {hrefs}, expected the links {want_hrefs} in that order")
+        apple = [c for c in kids if c.tag == "a" and c.attrs.get("href") == APP_STORE_URL]
+        if apple:
+            a = apple[0]
+            imgs = [c for c in a.children if c.tag == "img"]
+            other = [c for c in a.children if c.tag != "img"]
+            if a.text().strip() or other or len(imgs) != 1:
+                problems.append("apps.html: the App Store link must contain only one img and no text")
+            else:
+                for k, v in {"src": APP_STORE_BADGE, "alt": APP_STORE_ALT}.items():
+                    if imgs[0].attrs.get(k) != v:
+                        problems.append(f"apps.html: App Store badge img {k} is {imgs[0].attrs.get(k)!r}, expected {v!r}")
+            if not has_class(a, "store-badge"):
+                problems.append("apps.html: the App Store link does not use the store-badge class")
+        play = [c for c in kids if c.tag == "a" and c.attrs.get("href") == PLAY_URL]
+        if apple and play and kids.index(apple[0]) > kids.index(play[0]):
+            problems.append("apps.html: the App Store badge comes after the Google Play badge; Apple's rules put it first")
+    report(2, problems, "the RYX block's actions are the App Store badge link (one img, alt 'Download on the App Store'), then the Google Play badge link, then the ryxapp.com link")
+
+    # 3. The TestFlight button and the launch-day reminder are gone; WeStreak's reminder stays.
+    problems = []
+    tf = [a for a in find_all(root, "a") if "testflight.apple.com" in a.attrs.get("href", "")]
+    if tf or "testflight.apple.com" in raw:
+        problems.append("apps.html still links to testflight.apple.com")
+    if "APP STORE LAUNCH DAY" in raw:
+        problems.append("apps.html still contains the 'APP STORE LAUNCH DAY' comment")
+    if "WESTREAK LAUNCH DAY" not in raw:
+        problems.append("apps.html has lost the 'WESTREAK LAUNCH DAY' comment")
+    report(3, problems, "apps.html has no TestFlight link and no 'APP STORE LAUNCH DAY' comment, and keeps the 'WESTREAK LAUNCH DAY' comment")
+
+    # 4. Apple's trademark line, directly after Google's, with the same class.
+    problems = []
+    notes = [n for n in find_all(root, "p") if has_class(n, "legal-note")]
+    texts = [n.text() for n in notes]
+    if APPLE_TRADEMARK_LINE not in texts:
+        problems.append("apps.html has no legal-note paragraph reading exactly Apple's trademark line")
+    elif GOOGLE_TRADEMARK_LINE not in texts:
+        problems.append("apps.html has no legal-note paragraph with Google's trademark line")
+    else:
+        g = notes[texts.index(GOOGLE_TRADEMARK_LINE)]
+        ap = notes[texts.index(APPLE_TRADEMARK_LINE)]
+        sibs = [c for c in g.parent.children]
+        if ap.parent is not g.parent or sibs.index(ap) != sibs.index(g) + 1:
+            problems.append("apps.html: Apple's trademark line is not directly after Google's trademark line")
+    report(4, problems, "apps.html carries Apple's trademark line, word for word, directly after Google's")
+
+    # 5. The three hidden descriptions name both stores.
+    problems = []
+    metas = find_all(root, "meta")
+    for attr, key in (("name", "description"), ("property", "og:description"), ("name", "twitter:description")):
+        found = [m.attrs.get("content", "") for m in metas if m.attrs.get(attr) == key]
+        if len(found) != 1:
+            problems.append(f"apps.html has {len(found)} {key} meta tags, expected 1")
+        elif STORES_PHRASE not in found[0]:
+            problems.append(f"apps.html {key} does not contain '{STORES_PHRASE}'")
+    report(5, problems, f"apps.html's three description meta tags each contain '{STORES_PHRASE}'")
+
+    # 6. JSON-LD parses and RYX's installUrl is the list of both stores, App Store first.
+    problems = []
+    install = None
+    for s in find_all(root, "script"):
+        if s.attrs.get("type") != "application/ld+json":
+            continue
+        try:
+            data = json.loads(s.text())
+        except json.JSONDecodeError as e:
+            problems.append(f"apps.html JSON-LD does not parse ({e})")
+            continue
+        for item in data.get("@graph", []) if isinstance(data, dict) else []:
+            if isinstance(item, dict) and item.get("@type") == "MobileApplication" and item.get("name") == "RYX":
+                install = item.get("installUrl")
+    if not problems and install != [APP_STORE_URL, PLAY_URL]:
+        problems.append(f"apps.html JSON-LD: RYX installUrl is {install!r}, expected the list {[APP_STORE_URL, PLAY_URL]}")
+    report(6, problems, "apps.html JSON-LD parses and RYX's installUrl lists the App Store address then the Google Play address")
+
+    # 7. The news list: seven items in order, the App Store item first, word for word.
+    problems = []
+    iroot, iraw = parse(index_path)
+    ols = [n for n in find_all(iroot, "ol") if has_class(n, "news-list")]
+    if not ols:
+        problems.append("index.html has no ol.news-list")
+    else:
+        items = [c for c in ols[0].children if c.tag == "li"]
+        dates = []
+        for li in items:
+            t = [n for n in li.iter() if n.tag == "time"]
+            dates.append(t[0].attrs.get("datetime") if t else None)
+        if dates != NEWS_ORDER_10:
+            problems.append(f"index.html news dates are {dates}, expected {NEWS_ORDER_10}")
+        if items:
+            first = items[0]
+            t = [n.text() for n in first.iter() if n.tag == "time"]
+            if t != ["2 December 2026"]:
+                problems.append(f"index.html first news date reads {t}, expected '2 December 2026'")
+            h = [n.text() for n in first.iter() if n.tag == "h3"]
+            if h != [NEWS_HEADING_10]:
+                problems.append(f"index.html first news heading is {h}, expected '{NEWS_HEADING_10}'")
+            if len([n for n in first.iter() if n.tag == "p"]) != 1 or iraw.count(NEWS_HTML_10) != 1:
+                problems.append("index.html first news paragraph is not word for word the approved text")
+            links = [n.attrs.get("href") for n in first.iter() if n.tag == "a"]
+            for url in (APP_STORE_URL, PLAY_URL, RYX_SITE_URL):
+                if url not in links:
+                    problems.append(f"index.html first news item has no link to {url}")
+    report(7, problems, f"index.html has seven news items in order, led by '{NEWS_HEADING_10}' with the approved text and its links to the App Store, Google Play and ryxapp.com")
+
+    # 8. llms.txt says where to get RYX today, and no longer says the App Store is coming soon.
+    problems = []
+    if not os.path.exists(llms_path):
+        problems.append("llms.txt missing")
+    else:
+        ltext = open(llms_path, encoding="utf-8").read()
+        if LLMS_RYX_LINE not in ltext.split("\n"):
+            problems.append("llms.txt does not contain the new 'Where to get RYX today' line exactly")
+        if "Coming soon to the App Store" in ltext:
+            problems.append("llms.txt still says 'Coming soon to the App Store'")
+    report(8, problems, "llms.txt has the new 'Where to get RYX today' line with both store addresses and no longer says 'Coming soon to the App Store'")
+
+
 def main():
     pages = sorted(
         os.path.join(ROOT, f) for f in os.listdir(ROOT) if f.endswith(".html")
@@ -885,6 +1075,7 @@ def main():
     check_site_files(pages)
     check_prompt08(pages)
     check_prompt09(pages)
+    check_prompt10(pages)
 
     for p in passes:
         print("PASS  " + p)

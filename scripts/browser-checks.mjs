@@ -18,6 +18,8 @@
 //   contact-names.txt                   whether each account name on the contact page stays on one line at five phone widths
 //   social-linkedin.txt                 the drawn size of LinkedIn's logo on every page, and that its shape and colour are untouched
 //   social-footer-375.png, social-footer-1280.png, social-contact-1280.png   close-ups of the social links, magnified twice
+//   store-badges.txt                    the drawn size of the App Store and Google Play badges on the apps page, and that both are untouched
+//   store-badges-375.png, store-badges-1280.png, news-375.png   close-ups of the RYX block and the news list, magnified twice
 //
 // Usage:  node scripts/browser-checks.mjs [--axe /path/to/axe.min.js] [--zero-shot zero-before.png]
 
@@ -527,6 +529,64 @@ async function linkedinLogo(page, width) {
   }
 }
 
+// ---------- the store badges are the same height and left untouched (prompt 10, 4 December 2026) ----------
+// Apple's and Google's rules both say their badge must not be smaller than another store's badge, and neither file
+// may be changed. Apple's badge comes first. This measures both badges in the RYX block of the apps page and fails
+// if either did not load, is not drawn in its file's own shape, the two are not the same height, the App Store badge
+// is not first, a badge link is under 44 pixels tall, or any border, rounding, shadow, filter, background or fading
+// has been put on a badge or its link.
+const BADGE_FILES = {
+  "app-store-badge.svg": { name: "App Store", ratio: 119.66407 / 40 },
+  "google-play-badge.png": { name: "Google Play", ratio: 478 / 142 },
+};
+const badgeLines = [];
+async function storeBadges(page, width) {
+  const results = await evaluate(`(() => {
+    const dress = (el, isLink) => {
+      const cs = getComputedStyle(el);
+      const d = [];
+      if (cs.filter !== 'none') d.push('filter ' + cs.filter);
+      if (cs.boxShadow !== 'none') d.push('shadow');
+      if (parseFloat(cs.borderTopWidth) || parseFloat(cs.borderRightWidth) || parseFloat(cs.borderBottomWidth) || parseFloat(cs.borderLeftWidth)) d.push('border');
+      if (parseFloat(cs.borderTopLeftRadius) || parseFloat(cs.borderTopRightRadius) || parseFloat(cs.borderBottomLeftRadius) || parseFloat(cs.borderBottomRightRadius)) d.push('rounded corners');
+      if (cs.backgroundColor !== 'rgba(0, 0, 0, 0)' || cs.backgroundImage !== 'none') d.push('background');
+      if (cs.opacity !== '1') d.push('opacity ' + cs.opacity);
+      if (cs.mixBlendMode !== 'normal') d.push('blend mode');
+      return d.map((x) => (isLink ? 'link ' : '') + x);
+    };
+    const out = [];
+    document.querySelectorAll('article[aria-labelledby="ryx-heading"] .app-actions a.store-badge img').forEach((img) => {
+      const r = img.getBoundingClientRect();
+      const link = img.closest('a');
+      const lr = link.getBoundingClientRect();
+      out.push({ file: img.getAttribute('src').split('/').pop(), alt: img.alt, href: link.href,
+        w: Math.round(r.width * 10) / 10, h: Math.round(r.height * 10) / 10,
+        left: Math.round(r.left), top: Math.round(r.top + window.scrollY),
+        loaded: img.complete && img.naturalWidth > 0,
+        dressed: dress(img, false).concat(dress(link, true)),
+        link: { w: Math.round(lr.width * 10) / 10, h: Math.round(lr.height * 10) / 10 } });
+    });
+    return out;
+  })()`);
+  const order = results.map((r) => r.file).join(", ");
+  if (order !== "app-store-badge.svg, google-play-badge.png") {
+    badgeLines.push(`FAIL  ${page} at ${width}px: the RYX block's badges are [${order}], expected the App Store badge then the Google Play badge`);
+    return;
+  }
+  for (const r of results) {
+    const known = BADGE_FILES[r.file];
+    const shapeOk = r.h > 0 && Math.abs(r.w / r.h - known.ratio) < 0.01;
+    const ok = r.loaded && shapeOk && r.link.h >= 44 && r.dressed.length === 0;
+    badgeLines.push(`${ok ? "PASS" : "FAIL"}  ${page} at ${width}px: ${known.name} badge ("${r.alt}") drawn ${r.w} by ${r.h} px${r.loaded ? "" : " (file did not load)"}${shapeOk ? " in the file's own shape" : " NOT in the file's own shape"}; its link's tap area is ${r.link.w} by ${r.link.h} px; ${r.dressed.length ? "changed by " + r.dressed.join(", ") : "no border, rounding, shadow, filter, background or fading"}`);
+  }
+  const [apple, google] = results;
+  const sameHeight = Math.abs(apple.h - google.h) < 0.5;
+  const sideBySide = Math.abs(apple.top - google.top) < 1;
+  const appleFirst = sideBySide ? apple.left < google.left : apple.top < google.top;
+  badgeLines.push(`${sameHeight ? "PASS" : "FAIL"}  ${page} at ${width}px: App Store badge is ${apple.h} px tall and Google Play badge is ${google.h} px tall (they must be the same height, so neither is smaller than the other)`);
+  badgeLines.push(`${appleFirst ? "PASS" : "FAIL"}  ${page} at ${width}px: the badges sit ${sideBySide ? "side by side on one row" : "stacked, one above the other"}, App Store badge ${appleFirst ? "first" : "NOT first"}`);
+}
+
 // ---------- run ----------
 const summary = [];
 const tapLines = [];
@@ -547,6 +607,11 @@ for (const page of PAGES) {
     await linkedinLogo(page, width);
     if (page === "index.html") await closeUp("footer .social-list", `social-footer-${width}.png`);
     if (page === "contact.html" && width === 1280) await closeUp(".social-list.large", "social-contact-1280.png");
+    if (page === "apps.html") {
+      await storeBadges(page, width);
+      await closeUp('article[aria-labelledby="ryx-heading"]', `store-badges-${width}.png`);
+    }
+    if (page === "index.html" && width === 375) await closeUp(".news-list", "news-375.png");
     if (width === 1280) {
       await axTree(page);
       await runAxe(page);
@@ -595,6 +660,7 @@ writeFileSync(join(CHECKS, "tap-sizes.txt"), tapLines.join("\n") + "\n");
 writeFileSync(join(CHECKS, "fonts.txt"), fontLines.join("\n") + "\n");
 writeFileSync(join(CHECKS, "contact-names.txt"), nameLines.join("\n") + "\n");
 writeFileSync(join(CHECKS, "social-linkedin.txt"), linkedinLines.join("\n") + "\n");
+writeFileSync(join(CHECKS, "store-badges.txt"), (badgeLines.length ? badgeLines : ["FAIL  no store badges measured"]).join("\n") + "\n");
 writeFileSync(join(CHECKS, "social-spacing.txt"), (socialLines.length ? socialLines : ["no Facebook logo image found on any page"]).join("\n") + "\n");
 if (axeSource) writeFileSync(join(CHECKS, "axe-summary.txt"), axeSummary.join("\n") + "\n");
 
@@ -607,6 +673,8 @@ const failures = [
   ...socialLines.filter((l) => l.startsWith("FAIL")),
   ...nameLines.filter((l) => l.startsWith("FAIL")),
   ...linkedinLines.filter((l) => l.startsWith("FAIL")),
+  ...badgeLines.filter((l) => l.startsWith("FAIL")),
+  ...(badgeLines.length ? [] : ["no store badges measured"]),
   ...(socialLines.length ? [] : ["no Facebook logo image found on any page"]),
 ];
 const report =
@@ -625,6 +693,8 @@ const report =
   nameLines.join("\n") +
   "\n\nthe LinkedIn logo, its size and that it is untouched:\n" +
   linkedinLines.join("\n") +
+  "\n\nthe App Store and Google Play badges on the apps page, their size and that they are untouched:\n" +
+  (badgeLines.length ? badgeLines.join("\n") : "FAIL  no store badges measured") +
   "\n\n" +
   `RESULT: ${failures.length ? "FAIL" : "PASS"} (${failures.length} failure line(s))\n`;
 writeFileSync(join(CHECKS, "browser-checks-summary.txt"), report);

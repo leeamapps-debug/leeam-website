@@ -15,10 +15,18 @@ PASS  prompt 09, check 1: images/social-linkedin.png exists and matches LinkedIn
 PASS  prompt 09, check 2: all six pages end their footer social list with the LinkedIn link, logo only, named by aria-label
 PASS  prompt 09, check 3: contact.html's large social list ends with the LinkedIn logo followed by 'Leeam Applications'
 PASS  prompt 09, check 4: index.html JSON-LD parses and its sameAs list ends with the LinkedIn address
-PASS  prompt 09, check 5: index.html has six news items in order, led by 'Join the WeStreak waiting list.' with its link to the waiting list
+PASS  prompt 09, check 5: index.html's last six news items are in order, led by 'Join the WeStreak waiting list.' with its link to the waiting list
 PASS  prompt 09, check 6: no page contains 'PLACEHOLDER:' and index.html keeps its three 'PLACEHOLDER PHOTO' comments
 PASS  prompt 09, check 7: no page's footer comment says 'while Liam asks TikTok'
 PASS  prompt 09, check 8: llms.txt contains the LinkedIn address
+PASS  prompt 10, check 1: images/app-store-badge.svg exists, begins with an svg element and matches Apple's official file byte for byte
+PASS  prompt 10, check 2: the RYX block's actions are the App Store badge link (one img, alt 'Download on the App Store'), then the Google Play badge link, then the ryxapp.com link
+PASS  prompt 10, check 3: apps.html has no TestFlight link and no 'APP STORE LAUNCH DAY' comment, and keeps the 'WESTREAK LAUNCH DAY' comment
+PASS  prompt 10, check 4: apps.html carries Apple's trademark line, word for word, directly after Google's
+PASS  prompt 10, check 5: apps.html's three description meta tags each contain 'now on the App Store and Google Play,'
+PASS  prompt 10, check 6: apps.html JSON-LD parses and RYX's installUrl lists the App Store address then the Google Play address
+PASS  prompt 10, check 7: index.html has seven news items in order, led by 'RYX is out now on the App Store.' with the approved text and its links to the App Store, Google Play and ryxapp.com
+PASS  prompt 10, check 8: llms.txt has the new 'Where to get RYX today' line with both store addresses and no longer says 'Coming soon to the App Store'
 
-6 page(s) checked, 21 pass line(s), 0 failure(s)
+6 page(s) checked, 29 pass line(s), 0 failure(s)
 RESULT: PASS
