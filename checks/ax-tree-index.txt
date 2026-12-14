@@ -63,13 +63,15 @@ RootWebArea: "Leeam Applications: Apps that work for everyone"
             text: "Our first app, RYX, is now live on"
             link: "Google Play" -> https://play.google.com/store/apps/details?id=com.ryx.app
               text: "Google Play"
-            text: "for Android phones. The iPhone version is still with Apple for review, and you can try it early through"
-            link: "TestFlight" -> https://testflight.apple.com/join/HhPnMHfr
-              text: "TestFlight"
-            text: ". Find out more at"
+            text: "for Android phones. The iPhone version is still with Apple for review, and you can try it early through TestFlight. Find out more at"
             link: "ryxapp.com" -> https://ryxapp.com/
               text: "ryxapp.com"
             text: "."
+          paragraph
+            text: "Update, 2 December 2026: RYX is now on the"
+            link: "App Store" -> https://apps.apple.com/app/id6795092612
+              text: "App Store"
+            text: "for iPhone."
         listitem
           time
             text: "30 October 2026"
@@ -80,30 +82,9 @@ RootWebArea: "Leeam Applications: Apps that work for everyone"
             link: "westreakapp.com" -> https://westreakapp.com/
               text: "westreakapp.com"
             text: "."
-        listitem
-          time
-            text: "14 October 2026"
-          heading: "Welcome to our new website." level 3
-            text: "Welcome to our new website."
-          paragraph
-            text: "This is the new home of Leeam Applications. Here you'll find our apps, our story and the latest news."
-        listitem
-          time
-            text: "12 October 2026"
-          heading: "RYX is with Apple for review." level 3
-            text: "RYX is with Apple for review."
-          paragraph
-            text: "Our first app, RYX, an AI voice calendar and planner, has been sent to Apple for App Store review. We'll share the news here as soon as it's live."
-        listitem
-          time
-            text: "30 September 2026"
-          heading: "RYX testing opens on iPhone and Android." level 3
-            text: "RYX testing opens on iPhone and Android."
-          paragraph
-            text: "Anyone with an iPhone can now try RYX early through Apple's TestFlight beta, and our Android testers have started using it through Google Play. Find out more at"
-            link: "ryxapp.com" -> https://ryxapp.com/
-              text: "ryxapp.com"
-            text: "."
+      paragraph
+        link: "See all news" -> news.html
+          text: "See all news"
     region: "About us"
       figure
         image: "Photo coming soon"

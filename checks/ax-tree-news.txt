@@ -1,0 +1,136 @@
+RootWebArea: "News | Leeam Applications"
+  link: "Skip to main content" -> news.html#main
+    text: "Skip to main content"
+  banner
+    link: "Leeam Applications home page" -> index.html
+      image: "Leeam Applications home page"
+    navigation: "Main"
+      list
+        listitem
+          link: "Home" -> index.html
+            text: "Home"
+        listitem
+          link: "Apps" -> apps.html
+            text: "Apps"
+        listitem
+          link: "Contact" -> contact.html
+            text: "Contact"
+  main
+    region: "News"
+      heading: "News" level 1
+        text: "News"
+      paragraph
+        text: "Every update from Leeam Applications, newest first."
+      list
+        listitem
+          time
+            text: "2 December 2026"
+          heading: "RYX is out now on the App Store." level 2
+            text: "RYX is out now on the App Store."
+          paragraph
+            text: "Our first app, RYX, is now live on the"
+            link: "App Store" -> https://apps.apple.com/app/id6795092612
+              text: "App Store"
+            text: "for iPhone, and it's already on"
+            link: "Google Play" -> https://play.google.com/store/apps/details?id=com.ryx.app
+              text: "Google Play"
+            text: "for Android. Tap the orb, say what you need, and RYX puts it in your calendar or your to-do list. It works beautifully with VoiceOver and TalkBack. Download it …"
+            link: "ryxapp.com" -> https://ryxapp.com/
+              text: "ryxapp.com"
+            text: "."
+        listitem
+          time
+            text: "26 November 2026"
+          heading: "Join the WeStreak waiting list." level 2
+            text: "Join the WeStreak waiting list."
+          paragraph
+            text: "WeStreak, our habit tracker for two, now has a waiting list. Join it and you'll get your first month of WeStreak Premium free when the app launches."
+            link: "Join the WeStreak waiting list" -> https://westreakapp.com/#waiting-list
+              text: "Join the WeStreak waiting list"
+            text: "."
+        listitem
+          time
+            text: "2 November 2026"
+          heading: "RYX is out now on Google Play." level 2
+            text: "RYX is out now on Google Play."
+          paragraph
+            text: "Our first app, RYX, is now live on"
+            link: "Google Play" -> https://play.google.com/store/apps/details?id=com.ryx.app
+              text: "Google Play"
+            text: "for Android phones. The iPhone version is still with Apple for review, and you can try it early through TestFlight. Find out more at"
+            link: "ryxapp.com" -> https://ryxapp.com/
+              text: "ryxapp.com"
+            text: "."
+          paragraph
+            text: "Update, 2 December 2026: RYX is now on the"
+            link: "App Store" -> https://apps.apple.com/app/id6795092612
+              text: "App Store"
+            text: "for iPhone."
+        listitem
+          time
+            text: "30 October 2026"
+          heading: "WeStreak is coming soon." level 2
+            text: "WeStreak is coming soon."
+          paragraph
+            text: "Our next app, WeStreak, is a habit tracker for two people. You and your partner, or a friend, share one grid and keep one streak going together. It's coming soo…"
+            link: "westreakapp.com" -> https://westreakapp.com/
+              text: "westreakapp.com"
+            text: "."
+        listitem
+          time
+            text: "14 October 2026"
+          heading: "Welcome to our new website." level 2
+            text: "Welcome to our new website."
+          paragraph
+            text: "This is the new home of Leeam Applications. Here you'll find our apps, our story and the latest news."
+        listitem
+          time
+            text: "12 October 2026"
+          heading: "RYX is with Apple for review." level 2
+            text: "RYX is with Apple for review."
+          paragraph
+            text: "Our first app, RYX, an AI voice calendar and planner, has been sent to Apple for App Store review. We'll share the news here as soon as it's live."
+        listitem
+          time
+            text: "30 September 2026"
+          heading: "RYX testing opens on iPhone and Android." level 2
+            text: "RYX testing opens on iPhone and Android."
+          paragraph
+            text: "Anyone with an iPhone can now try RYX early through Apple's TestFlight beta, and our Android testers have started using it through Google Play. Find out more at"
+            link: "ryxapp.com" -> https://ryxapp.com/
+              text: "ryxapp.com"
+            text: "."
+          paragraph
+            text: "Update, 2 December 2026: RYX is now on the"
+            link: "App Store" -> https://apps.apple.com/app/id6795092612
+              text: "App Store"
+            text: "for iPhone."
+  contentinfo
+    navigation: "Footer"
+      list
+        listitem
+          link: "Apps" -> apps.html
+            text: "Apps"
+        listitem
+          link: "Contact" -> contact.html
+            text: "Contact"
+        listitem
+          link: "Privacy" -> privacy.html
+            text: "Privacy"
+        listitem
+          link: "Accessibility" -> accessibility.html
+            text: "Accessibility"
+    heading: "Leeam Applications on social media" level 2
+      text: "Leeam Applications on social media"
+    list
+      listitem
+        link: "Leeam Applications on Facebook" -> https://www.facebook.com/profile.php?id=61582232072676
+      listitem
+        link: "Leeam Applications on Instagram" -> https://www.instagram.com/leeam_applications/
+      listitem
+        link: "Leeam Applications on TikTok" -> https://www.tiktok.com/@leeamapps
+      listitem
+        link: "Leeam Applications on YouTube" -> https://www.youtube.com/@LeeamApplications
+      listitem
+        link: "Leeam Applications on LinkedIn" -> https://www.linkedin.com/company/leeamapplications/
+    text: "© 2026 Leeam Applications"

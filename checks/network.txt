@@ -5,7 +5,6 @@ PASS  requests to any other host: 0
 /accessibility.html
 /apps.html
 /contact.html
-/favicon.ico
 /favicon.svg
 /fonts/AtkinsonHyperlegible-Regular.woff2
 /fonts/SpaceGrotesk-variable.woff2
@@ -25,6 +24,7 @@ PASS  requests to any other host: 0
 /images/social-youtube.png
 /images/westreak-icon.png
 /index.html
+/news.html
 /privacy.html
 /site.webmanifest
 /styles.css

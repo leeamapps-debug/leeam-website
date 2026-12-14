@@ -5,6 +5,7 @@
 // already installed on the Mac through its DevTools protocol (nothing installed), and
 // writes everything into the checks folder:
 //   <page>-375.png and <page>-1280.png  screenshots of every page, full length
+//   news-full-375.png, news-full-1280.png  the same for the News page (news-375.png is the home page news list)
 //   index-1280-zoom200.png              the home page as seen at 200 percent zoom
 //   overflow.txt                        sideways-scroll check at 320, 375 and 1280 pixels
 //   network.txt                         every request the browser made, to prove none leave the site
@@ -19,7 +20,7 @@
 //   social-linkedin.txt                 the drawn size of LinkedIn's logo on every page, and that its shape and colour are untouched
 //   social-footer-375.png, social-footer-1280.png, social-contact-1280.png   close-ups of the social links, magnified twice
 //   store-badges.txt                    the drawn size of the App Store and Google Play badges on the apps page, and that both are untouched
-//   store-badges-375.png, store-badges-1280.png, news-375.png   close-ups of the RYX block and the news list, magnified twice
+//   store-badges-375.png, store-badges-1280.png, news-375.png, news-page-375.png   close-ups of the RYX block, the home page news list and the News page list, magnified twice
 //
 // Usage:  node scripts/browser-checks.mjs [--axe /path/to/axe.min.js] [--zero-shot zero-before.png]
 
@@ -33,7 +34,7 @@ const CHECKS = join(ROOT, "checks");
 const PORT = 8097;
 const CDP_PORT = 9333;
 const CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
-const PAGES = ["index.html", "apps.html", "contact.html", "accessibility.html", "privacy.html", "404.html"];
+const PAGES = ["index.html", "apps.html", "news.html", "contact.html", "accessibility.html", "privacy.html", "404.html"];
 const WIDTHS = [375, 1280];
 
 const axeArg = process.argv.indexOf("--axe");
@@ -289,7 +290,7 @@ async function tapSizes(page, width) {
 // Liam wants every zero plain, so the digits of body text come from Space Grotesk (whose zero is plain)
 // while every letter stays in Atkinson Hyperlegible. Two proofs, both on the home page at 1280 pixels:
 //   1. CSS.getPlatformFontsForNode reports which font file drew how many glyphs of the footer line
-//      "© 2026 Leeam Applications" and of the news date "12 October 2026".
+//      "© 2026 Leeam Applications" and of the first news date on the page.
 //   2. A canvas draws the digit 0 in the body font and in the heading font, then samples the middle of the
 //      glyph: a slashed (or dotted) zero has ink there, a plain zero has none.
 // It also writes a close-up of both lines, magnified four times, as checks/zero-after.png
@@ -355,7 +356,7 @@ async function zeroCheck() {
   await setViewport(1280);
   await open("index.html");
   const footerSel = "footer small";
-  const dateSel = '.news-list time[datetime="2026-10-12"]';
+  const dateSel = '.news-list time'; // the first, newest news date (prompt 11)
 
   const fams = await evaluate(`({ body: getComputedStyle(document.body).fontFamily, heading: getComputedStyle(document.querySelector('h1')).fontFamily })`);
   const footerFonts = await platformFonts(footerSel);
@@ -375,7 +376,7 @@ async function zeroCheck() {
 
   // news date: every glyph from Space Grotesk (headings and dates already use it)
   const dateOk = dateFonts.length > 0 && dateFonts.every(sg);
-  zeroLines.push(`${dateOk ? "PASS" : "FAIL"}  news date "12 October 2026": ${describe(dateFonts)} (expected Space Grotesk only)`);
+  zeroLines.push(`${dateOk ? "PASS" : "FAIL"}  first news date on the home page: ${describe(dateFonts)} (expected Space Grotesk only)`);
 
   // the shape of the zero itself
   const bodyOk = bodyZero.drawn && bodyZero.centreInk === 0;
@@ -595,8 +596,11 @@ for (const page of PAGES) {
   for (const width of WIDTHS) {
     await setViewport(width);
     await open(page);
-    const h = await fullPageShot(`${page.replace(".html", "")}-${width}.png`, width);
-    summary.push(`screenshot ${page} at ${width}px: ${page.replace(".html", "")}-${width}.png (${h}px tall)`);
+    // news-375.png is already the close-up of the home page news list, so the News page's own
+    // full-length pictures are called news-full-375.png and news-full-1280.png (prompt 11).
+    const shot = `${page === "news.html" ? "news-full" : page.replace(".html", "")}-${width}.png`;
+    const h = await fullPageShot(shot, width);
+    summary.push(`screenshot ${page} at ${width}px: ${shot} (${h}px tall)`);
     await overflowCheck(page, width);
     const taps = await tapSizes(page, width);
     for (const t of taps) {
@@ -612,6 +616,7 @@ for (const page of PAGES) {
       await closeUp('article[aria-labelledby="ryx-heading"]', `store-badges-${width}.png`);
     }
     if (page === "index.html" && width === 375) await closeUp(".news-list", "news-375.png");
+    if (page === "news.html" && width === 375) await closeUp(".news-list", "news-page-375.png");
     if (width === 1280) {
       await axTree(page);
       await runAxe(page);

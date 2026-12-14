@@ -409,6 +409,12 @@ main .wrap > * + * {
   margin-bottom: 0;
 }
 
+/* The "See all news" link under the home page list: a tap area at least 44 pixels tall */
+.news-list + p a {
+  display: inline-block;
+  padding: 0.75rem 0;
+}
+
 /* About: joint photo above the text */
 .about figure {
   margin: 0 0 1.5rem;

@@ -22,6 +22,7 @@
 
 - Home and about us: https://leeamapplications.com/
 - Our apps: https://leeamapplications.com/apps.html
+- News: https://leeamapplications.com/news.html
 - Contact: https://leeamapplications.com/contact.html
 - Accessibility statement: https://leeamapplications.com/accessibility.html
 - Privacy notice: https://leeamapplications.com/privacy.html

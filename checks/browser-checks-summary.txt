@@ -1,7 +1,9 @@
-screenshot index.html at 375px: index-375.png (8000px tall)
-screenshot index.html at 1280px: index-1280.png (6163px tall)
+screenshot index.html at 375px: index-375.png (7839px tall)
+screenshot index.html at 1280px: index-1280.png (5778px tall)
 screenshot apps.html at 375px: apps-375.png (2214px tall)
 screenshot apps.html at 1280px: apps-1280.png (1651px tall)
+screenshot news.html at 375px: news-full-375.png (3371px tall)
+screenshot news.html at 1280px: news-full-1280.png (2366px tall)
 screenshot contact.html at 375px: contact-375.png (1299px tall)
 screenshot contact.html at 1280px: contact-1280.png (1410px tall)
 screenshot accessibility.html at 375px: accessibility-375.png (1573px tall)
@@ -10,7 +12,7 @@ screenshot privacy.html at 375px: privacy-375.png (3159px tall)
 screenshot privacy.html at 1280px: privacy-1280.png (2440px tall)
 screenshot 404.html at 375px: 404-375.png (970px tall)
 screenshot 404.html at 1280px: 404-1280.png (900px tall)
-screenshot index.html at 200 percent zoom (1280 pixel window): index-1280-zoom200.png (7129 layout px tall)
+screenshot index.html at 200 percent zoom (1280 pixel window): index-1280-zoom200.png (6719 layout px tall)
 
 PASS  index.html at 375px: viewport 375, document scroll width 375, body scroll width 375
 PASS  index.html at 1280px: viewport 1280, document scroll width 1280, body scroll width 1280
@@ -18,6 +20,9 @@ PASS  index.html at 320px: viewport 320, document scroll width 320, body scroll 
 PASS  apps.html at 375px: viewport 375, document scroll width 375, body scroll width 375
 PASS  apps.html at 1280px: viewport 1280, document scroll width 1280, body scroll width 1280
 PASS  apps.html at 320px: viewport 320, document scroll width 320, body scroll width 320
+PASS  news.html at 375px: viewport 375, document scroll width 375, body scroll width 375
+PASS  news.html at 1280px: viewport 1280, document scroll width 1280, body scroll width 1280
+PASS  news.html at 320px: viewport 320, document scroll width 320, body scroll width 320
 PASS  contact.html at 375px: viewport 375, document scroll width 375, body scroll width 375
 PASS  contact.html at 1280px: viewport 1280, document scroll width 1280, body scroll width 1280
 PASS  contact.html at 320px: viewport 320, document scroll width 320, body scroll width 320
@@ -44,10 +49,10 @@ keyboard order (home page):
 9. a "ryxapp.com" -> https://ryxapp.com  focus ring: solid 3px rgb(17, 17, 17)
 10. a "Join the WeStreak waiting list" -> https://westreakapp.com/#waiting-list  focus ring: solid 3px rgb(17, 17, 17)
 11. a "Google Play" -> https://play.google.com/store/apps/details?id=com.ryx.app  focus ring: solid 3px rgb(17, 17, 17)
-12. a "TestFlight" -> https://testflight.apple.com/join/HhPnMHfr  focus ring: solid 3px rgb(17, 17, 17)
-13. a "ryxapp.com" -> https://ryxapp.com  focus ring: solid 3px rgb(17, 17, 17)
+12. a "ryxapp.com" -> https://ryxapp.com  focus ring: solid 3px rgb(17, 17, 17)
+13. a "App Store" -> https://apps.apple.com/app/id6795092612  focus ring: solid 3px rgb(17, 17, 17)
 14. a "westreakapp.com" -> https://westreakapp.com  focus ring: solid 3px rgb(17, 17, 17)
-15. a "ryxapp.com" -> https://ryxapp.com  focus ring: solid 3px rgb(17, 17, 17)
+15. a "See all news" -> news.html  focus ring: solid 3px rgb(17, 17, 17)
 16. a "Apps" -> apps.html  focus ring: solid 3px rgb(17, 17, 17)
 17. a "Contact" -> contact.html  focus ring: solid 3px rgb(17, 17, 17)
 18. a "Privacy" -> privacy.html  focus ring: solid 3px rgb(17, 17, 17)
@@ -63,16 +68,18 @@ axe-core: not run (no --axe path given)
 
 the plain zero:
 PASS  footer line "© 2026 Leeam Applications": Atkinson Hyperlegible drew 21 glyph(s), Space Grotesk Light drew 4 glyph(s) (expected Space Grotesk to draw exactly the 4 digits and Atkinson Hyperlegible the rest)
-PASS  news date "12 October 2026": Space Grotesk Light drew 15 glyph(s) (expected Space Grotesk only)
+PASS  first news date on the home page: Space Grotesk Light drew 15 glyph(s) (expected Space Grotesk only)
 PASS  digit 0 in the body font stack ("Atkinson Hyperlegible", Verdana, "Helvetica Neue", Arial, sans-serif): 0 of 169 centre pixels inked (a plain zero has an empty middle; a slashed zero does not)
 PASS  digit 0 in the heading font stack ("Space Grotesk", "Helvetica Neue", Arial, sans-serif): 0 of 169 centre pixels inked
-close-up written: zero-after.png (footer text "© 2026 Leeam Applications", news date "12 October 2026")
+close-up written: zero-after.png (footer text "© 2026 Leeam Applications", news date "2 December 2026")
 
 clear space around the Facebook logo:
 PASS  index.html at 375px, footer: Facebook logo 28 by 28 px inside a 56 by 56 px link; nearest other content is image images/social-instagram.png at 40 px (needs at least 14 px, half the logo's width; a quarter is 7 px); no words inside the link
 PASS  index.html at 1280px, footer: Facebook logo 28 by 28 px inside a 56 by 56 px link; nearest other content is text "© 2026 Leeam Applications" at 36 px (needs at least 14 px, half the logo's width; a quarter is 7 px); no words inside the link
 PASS  apps.html at 375px, footer: Facebook logo 28 by 28 px inside a 56 by 56 px link; nearest other content is image images/social-instagram.png at 40 px (needs at least 14 px, half the logo's width; a quarter is 7 px); no words inside the link
 PASS  apps.html at 1280px, footer: Facebook logo 28 by 28 px inside a 56 by 56 px link; nearest other content is text "© 2026 Leeam Applications" at 36 px (needs at least 14 px, half the logo's width; a quarter is 7 px); no words inside the link
+PASS  news.html at 375px, footer: Facebook logo 28 by 28 px inside a 56 by 56 px link; nearest other content is image images/social-instagram.png at 40 px (needs at least 14 px, half the logo's width; a quarter is 7 px); no words inside the link
+PASS  news.html at 1280px, footer: Facebook logo 28 by 28 px inside a 56 by 56 px link; nearest other content is text "© 2026 Leeam Applications" at 36 px (needs at least 14 px, half the logo's width; a quarter is 7 px); no words inside the link
 PASS  contact.html at 375px, contact list: Facebook logo 40 by 40 px inside a 211 by 60 px link; nearest other content is text "Leeam Applications" at 20 px (needs at least 20 px, half the logo's width; a quarter is 10 px); words inside the link: "Leeam Applications"
 PASS  contact.html at 375px, footer: Facebook logo 28 by 28 px inside a 56 by 56 px link; nearest other content is image images/social-instagram.png at 40 px (needs at least 14 px, half the logo's width; a quarter is 7 px); no words inside the link
 PASS  contact.html at 1280px, contact list: Facebook logo 40 by 40 px inside a 267 by 60 px link; nearest other content is text "Leeam Applications" at 20 px (needs at least 20 px, half the logo's width; a quarter is 10 px); words inside the link: "Leeam Applications"
@@ -116,6 +123,8 @@ PASS  index.html at 375px, footer: LinkedIn logo drawn 32.9 by 28 px (file 635 b
 PASS  index.html at 1280px, footer: LinkedIn logo drawn 32.9 by 28 px (file 635 by 540; expected 28 px tall in the file's own shape) inside a 56 by 56 px link; no border, rounding, shadow, filter, background or fading
 PASS  apps.html at 375px, footer: LinkedIn logo drawn 32.9 by 28 px (file 635 by 540; expected 28 px tall in the file's own shape) inside a 56 by 56 px link; no border, rounding, shadow, filter, background or fading
 PASS  apps.html at 1280px, footer: LinkedIn logo drawn 32.9 by 28 px (file 635 by 540; expected 28 px tall in the file's own shape) inside a 56 by 56 px link; no border, rounding, shadow, filter, background or fading
+PASS  news.html at 375px, footer: LinkedIn logo drawn 32.9 by 28 px (file 635 by 540; expected 28 px tall in the file's own shape) inside a 56 by 56 px link; no border, rounding, shadow, filter, background or fading
+PASS  news.html at 1280px, footer: LinkedIn logo drawn 32.9 by 28 px (file 635 by 540; expected 28 px tall in the file's own shape) inside a 56 by 56 px link; no border, rounding, shadow, filter, background or fading
 PASS  contact.html at 375px, contact list: LinkedIn logo drawn 47 by 40 px (file 635 by 540; expected 40 px tall in the file's own shape) inside a 210 by 60 px link; no border, rounding, shadow, filter, background or fading
 PASS  contact.html at 375px, footer: LinkedIn logo drawn 32.9 by 28 px (file 635 by 540; expected 28 px tall in the file's own shape) inside a 56 by 56 px link; no border, rounding, shadow, filter, background or fading
 PASS  contact.html at 1280px, contact list: LinkedIn logo drawn 47 by 40 px (file 635 by 540; expected 40 px tall in the file's own shape) inside a 274 by 60 px link; no border, rounding, shadow, filter, background or fading

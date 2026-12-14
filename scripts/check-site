@@ -61,6 +61,7 @@ class Node:
         self.parent = parent
         self.children = []
         self.text_parts = []
+        self.in_order = []  # text and child nodes in the order they were written
 
     def text(self):
         out = []
@@ -69,6 +70,13 @@ class Node:
         for c in self.children:
             out.append(c.text())
         return "".join(out)
+
+    def pieces(self):
+        for part in self.in_order:
+            if isinstance(part, str):
+                yield part
+            else:
+                yield from part.pieces()
 
     def iter(self):
         yield self
@@ -89,6 +97,7 @@ class TreeBuilder(HTMLParser):
     def handle_starttag(self, tag, attrs):
         node = Node(tag, attrs, self.cur)
         self.cur.children.append(node)
+        self.cur.in_order.append(node)
         if tag not in VOID:
             self.cur = node
 
@@ -104,6 +113,7 @@ class TreeBuilder(HTMLParser):
 
     def handle_data(self, data):
         self.cur.text_parts.append(data)
+        self.cur.in_order.append(data)
 
 
 def parse(path):
@@ -583,7 +593,7 @@ def check_prompt08(pages):
         fail("prompt 08: " + msg)
 
     apps_path = os.path.join(ROOT, "apps.html")
-    index_path = os.path.join(ROOT, "index.html")
+    news_path = os.path.join(ROOT, "news.html")
     llms_path = os.path.join(ROOT, "llms.txt")
 
     # 1. The Google Play badge link on apps.html: only content is the official badge image.
@@ -662,26 +672,26 @@ def check_prompt08(pages):
     if not ws or ws[0].get("url") != WESTREAK_URL:
         bad(f"apps.html JSON-LD: WeStreak has no url of {WESTREAK_URL}")
 
-    # 7. The news list on index.html, in order.
-    iroot, iraw = parse(index_path)
-    ols = [n for n in find_all(iroot, "ol") if "news-list" in n.attrs.get("class", "").split()]
+    # 7. The news list, in order. Prompt 11 (12 December 2026) moved the full list to news.html.
+    nroot = parse(news_path)[0] if os.path.exists(news_path) else Node("document", [], None)
+    ols = [n for n in find_all(nroot, "ol") if "news-list" in n.attrs.get("class", "").split()]
     if not ols:
-        bad("index.html has no ol.news-list")
+        bad("news.html has no ol.news-list")
     else:
         items = [c for c in ols[0].children if c.tag == "li"]
         dates = []
         heads = []
         for li in items:
             t = [n for n in li.iter() if n.tag == "time"]
-            h = [n for n in li.iter() if n.tag == "h3"]
+            h = [n for n in li.iter() if n.tag == "h2"]
             dates.append(t[0].attrs.get("datetime") if t else None)
             heads.append(h[0].text().strip() if h else None)
         # Prompt 09 (26 November 2026) added a newer item above these five, so this looks at the last
         # five items of the list; check_prompt09 checks the whole list.
         if dates[-5:] != NEWS_ORDER:
-            bad(f"index.html last five news dates are {dates[-5:]}, expected {NEWS_ORDER}")
+            bad(f"news.html last five news dates are {dates[-5:]}, expected {NEWS_ORDER}")
         if heads[-5:-3] != NEWS_HEADINGS:
-            bad(f"index.html headings of the 2 November and 30 October news items are {heads[-5:-3]}, expected {NEWS_HEADINGS}")
+            bad(f"news.html headings of the 2 November and 30 October news items are {heads[-5:-3]}, expected {NEWS_HEADINGS}")
 
     # 8. llms.txt knows both addresses.
     if os.path.exists(llms_path):
@@ -694,7 +704,7 @@ def check_prompt08(pages):
         bad("llms.txt missing")
 
     if clean:
-        ok("prompt 08: Google Play badge link and unchanged badge file, no 'Coming soon to Google Play', WeStreak block and trademark line on apps.html, two MobileApplication entries in JSON-LD, the five prompt 08 news items in order on index.html, llms.txt updated")
+        ok("prompt 08: Google Play badge link and unchanged badge file, no 'Coming soon to Google Play', WeStreak block and trademark line on apps.html, two MobileApplication entries in JSON-LD, the five prompt 08 news items in order on news.html, llms.txt updated")
 
 
 # Prompt 09 (26 November 2026): the LinkedIn company page joins the social links, with LinkedIn's
@@ -776,9 +786,9 @@ def check_prompt09(pages):
             problems.append(f"{name}: found {len(lists)} footer social lists, expected 1")
             continue
         problems += linkedin_item_problems(name + " footer", lists[0], want_span=False)
-    if len(parsed) != 6:
-        problems.append(f"{len(parsed)} pages found, expected 6")
-    report(2, problems, "all six pages end their footer social list with the LinkedIn link, logo only, named by aria-label")
+    if len(parsed) != 7:
+        problems.append(f"{len(parsed)} pages found, expected 7")
+    report(2, problems, "all seven pages end their footer social list with the LinkedIn link, logo only, named by aria-label")
 
     # 3. The contact page's large list ends with the LinkedIn row: logo, then the page's name.
     problems = []
@@ -819,11 +829,13 @@ def check_prompt09(pages):
     report(4, problems, "index.html JSON-LD parses and its sameAs list ends with the LinkedIn address")
 
     # 5. The news list: the six prompt 09 items in order, the waiting list item leading them.
+    # Prompt 11 (12 December 2026) moved the full list to news.html.
     problems = []
-    if iroot is not None:
-        ols = [n for n in find_all(iroot, "ol") if has_class(n, "news-list")]
+    nroot = parsed["news.html"][0] if "news.html" in parsed else None
+    if nroot is not None:
+        ols = [n for n in find_all(nroot, "ol") if has_class(n, "news-list")]
         if not ols:
-            problems.append("index.html has no ol.news-list")
+            problems.append("news.html has no ol.news-list")
         else:
             items = [c for c in ols[0].children if c.tag == "li"]
             dates = []
@@ -835,20 +847,20 @@ def check_prompt09(pages):
             items = items[-6:]
             dates = dates[-6:]
             if dates != NEWS_ORDER_09:
-                problems.append(f"index.html last six news dates are {dates}, expected {NEWS_ORDER_09}")
+                problems.append(f"news.html last six news dates are {dates}, expected {NEWS_ORDER_09}")
             if items:
                 first = items[0]
-                h = [n.text() for n in first.iter() if n.tag == "h3"]
+                h = [n.text() for n in first.iter() if n.tag == "h2"]
                 if h != ["Join the WeStreak waiting list."]:
-                    problems.append(f"index.html heading of the 26 November news item is {h}, expected 'Join the WeStreak waiting list.'")
+                    problems.append(f"news.html heading of the 26 November news item is {h}, expected 'Join the WeStreak waiting list.'")
                 links = [n for n in first.iter() if n.tag == "a" and n.attrs.get("href") == WAITING_LIST_URL]
                 if len(links) != 1:
-                    problems.append(f"index.html 26 November news item has {len(links)} links to {WAITING_LIST_URL}, expected 1")
+                    problems.append(f"news.html 26 November news item has {len(links)} links to {WAITING_LIST_URL}, expected 1")
                 elif links[0].text() != "Join the WeStreak waiting list":
-                    problems.append(f"index.html waiting list link text is {links[0].text()!r}, expected 'Join the WeStreak waiting list'")
+                    problems.append(f"news.html waiting list link text is {links[0].text()!r}, expected 'Join the WeStreak waiting list'")
     else:
-        problems.append("index.html missing")
-    report(5, problems, "index.html's last six news items are in order, led by 'Join the WeStreak waiting list.' with its link to the waiting list")
+        problems.append("news.html missing")
+    report(5, problems, "news.html's last six news items are in order, led by 'Join the WeStreak waiting list.' with its link to the waiting list")
 
     # 6. The go-live PLACEHOLDER comments are gone; the three PLACEHOLDER PHOTO comments stay.
     problems = []
@@ -913,7 +925,7 @@ def check_prompt10(pages):
             ok(f"prompt 10, check {number}: {good}")
 
     apps_path = os.path.join(ROOT, "apps.html")
-    index_path = os.path.join(ROOT, "index.html")
+    news_path = os.path.join(ROOT, "news.html")
     llms_path = os.path.join(ROOT, "llms.txt")
     root, raw = parse(apps_path)
 
@@ -1018,11 +1030,12 @@ def check_prompt10(pages):
     report(6, problems, "apps.html JSON-LD parses and RYX's installUrl lists the App Store address then the Google Play address")
 
     # 7. The news list: seven items in order, the App Store item first, word for word.
+    # Prompt 11 (12 December 2026) moved the full list to news.html.
     problems = []
-    iroot, iraw = parse(index_path)
-    ols = [n for n in find_all(iroot, "ol") if has_class(n, "news-list")]
+    nroot, nraw = parse(news_path) if os.path.exists(news_path) else (Node("document", [], None), "")
+    ols = [n for n in find_all(nroot, "ol") if has_class(n, "news-list")]
     if not ols:
-        problems.append("index.html has no ol.news-list")
+        problems.append("news.html has no ol.news-list")
     else:
         items = [c for c in ols[0].children if c.tag == "li"]
         dates = []
@@ -1030,22 +1043,22 @@ def check_prompt10(pages):
             t = [n for n in li.iter() if n.tag == "time"]
             dates.append(t[0].attrs.get("datetime") if t else None)
         if dates != NEWS_ORDER_10:
-            problems.append(f"index.html news dates are {dates}, expected {NEWS_ORDER_10}")
+            problems.append(f"news.html news dates are {dates}, expected {NEWS_ORDER_10}")
         if items:
             first = items[0]
             t = [n.text() for n in first.iter() if n.tag == "time"]
             if t != ["2 December 2026"]:
-                problems.append(f"index.html first news date reads {t}, expected '2 December 2026'")
-            h = [n.text() for n in first.iter() if n.tag == "h3"]
+                problems.append(f"news.html first news date reads {t}, expected '2 December 2026'")
+            h = [n.text() for n in first.iter() if n.tag == "h2"]
             if h != [NEWS_HEADING_10]:
-                problems.append(f"index.html first news heading is {h}, expected '{NEWS_HEADING_10}'")
-            if len([n for n in first.iter() if n.tag == "p"]) != 1 or iraw.count(NEWS_HTML_10) != 1:
-                problems.append("index.html first news paragraph is not word for word the approved text")
+                problems.append(f"news.html first news heading is {h}, expected '{NEWS_HEADING_10}'")
+            if len([n for n in first.iter() if n.tag == "p"]) != 1 or nraw.count(NEWS_HTML_10) != 1:
+                problems.append("news.html first news paragraph is not word for word the approved text")
             links = [n.attrs.get("href") for n in first.iter() if n.tag == "a"]
             for url in (APP_STORE_URL, PLAY_URL, RYX_SITE_URL):
                 if url not in links:
-                    problems.append(f"index.html first news item has no link to {url}")
-    report(7, problems, f"index.html has seven news items in order, led by '{NEWS_HEADING_10}' with the approved text and its links to the App Store, Google Play and ryxapp.com")
+                    problems.append(f"news.html first news item has no link to {url}")
+    report(7, problems, f"news.html has seven news items in order, led by '{NEWS_HEADING_10}' with the approved text and its links to the App Store, Google Play and ryxapp.com")
 
     # 8. llms.txt says where to get RYX today, and no longer says the App Store is coming soon.
     problems = []
@@ -1058,6 +1071,156 @@ def check_prompt10(pages):
         if "Coming soon to the App Store" in ltext:
             problems.append("llms.txt still says 'Coming soon to the App Store'")
     report(8, problems, "llms.txt has the new 'Where to get RYX today' line with both store addresses and no longer says 'Coming soon to the App Store'")
+
+
+# Prompt 11 (12 December 2026): news.html holds every news post, newest first, and the home page
+# shows only the newest four with a "See all news" link. THE RULE FOR EVERY NEW POST: add it at the
+# top of BOTH lists, and take the oldest post off the home page, so the home page always has exactly
+# four. Check 2 enforces that by comparing the two pages, so it needs no editing for a new post;
+# check 1 holds the full list of dates, so add the new post's date at the front of NEWS_ORDER_11.
+NEWS_PAGE_TITLE = "News | Leeam Applications"
+NEWS_PAGE_DESCRIPTION = ("News from Leeam Applications, an independent app studio from Northamptonshire, UK: "
+                         "app launches, updates and what we're working on.")
+NEWS_PAGE_URL = SITE_URL + "news.html"
+NEWS_ORDER_11 = ["2026-12-02", "2026-11-26", "2026-11-02", "2026-10-30", "2026-10-14", "2026-10-12", "2026-09-30"]
+HOME_NEWS_COUNT = 4
+SEE_ALL_NEWS = "See all news"
+BETA_UPDATE_LINE = "Update, 2 December 2026: RYX is now on the App Store for iPhone."
+LLMS_NEWS_LINE = "- News: " + NEWS_PAGE_URL
+
+
+def news_items(root):
+    """The li items of the page's only ol.news-list, or None if there is not exactly one such list."""
+    ols = [n for n in find_all(root, "ol") if "news-list" in n.attrs.get("class", "").split()]
+    if len(ols) != 1:
+        return None
+    return [c for c in ols[0].children if c.tag == "li"]
+
+
+def node_words(node):
+    """The node's text in reading order, spaces tidied. Node.text() gives a paragraph's own words first
+    and its links' words last, so it cannot match a whole sentence with a link in the middle."""
+    return " ".join("".join(node.pieces()).split())
+
+
+def news_summary(li):
+    """What a post says: its date, its heading and its paragraphs, word for word."""
+    return {
+        "datetime": [n.attrs.get("datetime") for n in li.iter() if n.tag == "time"],
+        "heading": [node_words(n) for n in li.iter() if re.fullmatch(r"h[1-6]", n.tag)],
+        "paragraphs": [node_words(n) for n in li.iter() if n.tag == "p"],
+    }
+
+
+def check_prompt11(pages):
+    def report(number, problems, good):
+        if problems:
+            for msg in problems:
+                fail(f"prompt 11, check {number}: {msg}")
+        else:
+            ok(f"prompt 11, check {number}: {good}")
+
+    index_path = os.path.join(ROOT, "index.html")
+    news_path = os.path.join(ROOT, "news.html")
+    iroot, iraw = parse(index_path)
+    nroot, nraw = parse(news_path) if os.path.exists(news_path) else (None, "")
+    home = news_items(iroot)
+    full = news_items(nroot) if nroot else None
+
+    # 1. news.html: its title, description, canonical link, h1, and the full list in order.
+    problems = []
+    if nroot is None:
+        problems.append("news.html is missing")
+    else:
+        title = [n.text() for n in find_all(nroot, "title")]
+        if title != [NEWS_PAGE_TITLE]:
+            problems.append(f"news.html title is {title}, expected '{NEWS_PAGE_TITLE}'")
+        desc = [m.attrs.get("content") for m in find_all(nroot, "meta") if m.attrs.get("name") == "description"]
+        if desc != [NEWS_PAGE_DESCRIPTION]:
+            problems.append(f"news.html description is {desc}, expected '{NEWS_PAGE_DESCRIPTION}'")
+        canon = [l.attrs.get("href") for l in find_all(nroot, "link") if l.attrs.get("rel") == "canonical"]
+        if canon != [NEWS_PAGE_URL]:
+            problems.append(f"news.html canonical is {canon}, expected '{NEWS_PAGE_URL}'")
+        h1 = [n.text() for n in find_all(nroot, "h1")]
+        if h1 != ["News"]:
+            problems.append(f"news.html h1 is {h1}, expected exactly one reading 'News'")
+        if full is None:
+            problems.append("news.html does not have exactly one ol.news-list")
+        else:
+            dates = [d for li in full for d in (news_summary(li)["datetime"] or [None])]
+            if dates != NEWS_ORDER_11:
+                problems.append(f"news.html news dates are {dates}, expected {NEWS_ORDER_11}")
+    report(1, problems, f"news.html has its title, description, canonical link and one h1 reading 'News', and lists all {len(NEWS_ORDER_11)} news items, newest first")
+
+    # 2. The standing rule: the home page shows exactly the newest four posts of news.html.
+    problems = []
+    if home is None:
+        problems.append("index.html does not have exactly one ol.news-list")
+    elif len(home) != HOME_NEWS_COUNT:
+        problems.append(f"index.html has {len(home)} news items, expected exactly {HOME_NEWS_COUNT}; a new post goes at the top of both lists and the oldest comes off the home page")
+    if full is None:
+        problems.append("there is no news list on news.html to compare the home page with")
+    elif home is not None:
+        for i, (h, n) in enumerate(zip(home[:HOME_NEWS_COUNT], full[:HOME_NEWS_COUNT]), 1):
+            hs, ns = news_summary(h), news_summary(n)
+            for part in ("datetime", "heading", "paragraphs"):
+                if hs[part] != ns[part]:
+                    problems.append(f"news item {i}: the {part} on index.html is {hs[part]}, but on news.html it is {ns[part]}")
+    report(2, problems, f"index.html shows exactly {HOME_NEWS_COUNT} news items and they match the first {HOME_NEWS_COUNT} on news.html in date, heading and wording")
+
+    # 3. One "See all news" link on the home page, after the list, inside the News panel.
+    problems = []
+    links = [a for a in find_all(iroot, "a") if a.attrs.get("href") == "news.html"]
+    if len(links) != 1:
+        problems.append(f"index.html has {len(links)} links to news.html, expected 1")
+    else:
+        if links[0].text() != SEE_ALL_NEWS:
+            problems.append(f"index.html link to news.html reads {links[0].text()!r}, expected {SEE_ALL_NEWS!r}")
+        panels = [n for n in find_all(iroot, "section") if n.attrs.get("aria-labelledby") == "news-heading"]
+        order = list(panels[0].iter()) if panels else []
+        if links[0] not in order:
+            problems.append("index.html: the See all news link is not inside the News panel")
+        else:
+            lists = [n for n in order if n.tag == "ol"]
+            if not lists or links[0] in list(lists[-1].iter()) or order.index(links[0]) < order.index(lists[-1]):
+                problems.append("index.html: the See all news link is not after the news list")
+    report(3, problems, "index.html has one link to news.html, reading 'See all news', after the list and inside the News panel")
+
+    # 4. No link to the TestFlight beta any more.
+    problems = []
+    for name, root in (("index.html", iroot), ("news.html", nroot)):
+        if root is None:
+            problems.append(f"{name} is missing")
+        elif any("testflight.apple.com" in a.attrs.get("href", "") for a in find_all(root, "a")):
+            problems.append(f"{name} links to testflight.apple.com")
+    report(4, problems, "neither index.html nor news.html links to testflight.apple.com")
+
+    # 5. The two beta posts carry the update line, with its App Store link.
+    problems = []
+    for name, items, wanted in (("news.html", full, ("2026-11-02", "2026-09-30")), ("index.html", home, ("2026-11-02",))):
+        for date in wanted:
+            found = [li for li in items or [] if news_summary(li)["datetime"] == [date]]
+            if len(found) != 1:
+                problems.append(f"{name} has {len(found)} news items dated {date}, expected 1")
+                continue
+            updates = [n for n in found[0].iter() if n.tag == "p" and node_words(n) == BETA_UPDATE_LINE]
+            if len(updates) != 1:
+                problems.append(f"{name}: the {date} item has {len(updates)} paragraphs reading '{BETA_UPDATE_LINE}', expected 1")
+                continue
+            hrefs = [a.attrs.get("href") for a in find_all(updates[0], "a")]
+            if hrefs != [APP_STORE_URL]:
+                problems.append(f"{name}: the {date} update line links to {hrefs}, expected one link to {APP_STORE_URL}")
+    report(5, problems, "the 2 November item (both pages) and the 30 September item (news.html) carry the App Store update line and its link")
+
+    # 6. The sitemap and llms.txt know about the page.
+    problems = []
+    with open(os.path.join(ROOT, "sitemap.xml"), encoding="utf-8") as f:
+        if f"<loc>{NEWS_PAGE_URL}</loc>" not in f.read():
+            problems.append(f"sitemap.xml does not list {NEWS_PAGE_URL}")
+    with open(os.path.join(ROOT, "llms.txt"), encoding="utf-8") as f:
+        if LLMS_NEWS_LINE not in f.read().split("\n"):
+            problems.append(f"llms.txt does not contain the line '{LLMS_NEWS_LINE}'")
+    report(6, problems, "sitemap.xml lists news.html and llms.txt has its News line")
 
 
 def main():
@@ -1076,6 +1239,7 @@ def main():
     check_prompt08(pages)
     check_prompt09(pages)
     check_prompt10(pages)
+    check_prompt11(pages)
 
     for p in passes:
         print("PASS  " + p)

@@ -8,10 +8,10 @@ note  index.html at 375px: "Google Play" 94 by 22 (a link inside a sentence; exe
 note  index.html at 375px: "ryxapp.com" 90 by 22 (a link inside a sentence; exempt under WCAG 2.5.8)
 PASS  index.html at 375px: "Join the WeStreak waiting list" 208 by 51
 note  index.html at 375px: "Google Play" 94 by 22 (a link inside a sentence; exempt under WCAG 2.5.8)
-note  index.html at 375px: "TestFlight" 77 by 22 (a link inside a sentence; exempt under WCAG 2.5.8)
 note  index.html at 375px: "ryxapp.com" 90 by 22 (a link inside a sentence; exempt under WCAG 2.5.8)
+note  index.html at 375px: "App Store" 79 by 22 (a link inside a sentence; exempt under WCAG 2.5.8)
 note  index.html at 375px: "westreakapp.com" 138 by 22 (a link inside a sentence; exempt under WCAG 2.5.8)
-note  index.html at 375px: "ryxapp.com" 90 by 22 (a link inside a sentence; exempt under WCAG 2.5.8)
+PASS  index.html at 375px: "See all news" 98 by 53
 PASS  index.html at 375px: "Apps" 56 by 44
 PASS  index.html at 375px: "Contact" 82 by 44
 PASS  index.html at 375px: "Privacy" 76 by 44
@@ -31,10 +31,10 @@ note  index.html at 1280px: "Google Play" 94 by 22 (a link inside a sentence; ex
 note  index.html at 1280px: "ryxapp.com" 90 by 22 (a link inside a sentence; exempt under WCAG 2.5.8)
 note  index.html at 1280px: "Join the WeStreak waiting list" 234 by 22 (a link inside a sentence; exempt under WCAG 2.5.8)
 note  index.html at 1280px: "Google Play" 94 by 22 (a link inside a sentence; exempt under WCAG 2.5.8)
-note  index.html at 1280px: "TestFlight" 77 by 22 (a link inside a sentence; exempt under WCAG 2.5.8)
 note  index.html at 1280px: "ryxapp.com" 90 by 22 (a link inside a sentence; exempt under WCAG 2.5.8)
+note  index.html at 1280px: "App Store" 79 by 22 (a link inside a sentence; exempt under WCAG 2.5.8)
 note  index.html at 1280px: "westreakapp.com" 138 by 22 (a link inside a sentence; exempt under WCAG 2.5.8)
-note  index.html at 1280px: "ryxapp.com" 90 by 22 (a link inside a sentence; exempt under WCAG 2.5.8)
+PASS  index.html at 1280px: "See all news" 98 by 53
 PASS  index.html at 1280px: "Apps" 56 by 44
 PASS  index.html at 1280px: "Contact" 82 by 44
 PASS  index.html at 1280px: "Privacy" 76 by 44
@@ -78,6 +78,52 @@ PASS  apps.html at 1280px: "Leeam Applications on Instagram" 56 by 56
 PASS  apps.html at 1280px: "Leeam Applications on TikTok" 56 by 56
 PASS  apps.html at 1280px: "Leeam Applications on YouTube" 56 by 56
 PASS  apps.html at 1280px: "Leeam Applications on LinkedIn" 56 by 56
+PASS  news.html at 375px: "" 178 by 44
+PASS  news.html at 375px: "Home" 74 by 44
+PASS  news.html at 375px: "Apps" 70 by 44
+PASS  news.html at 375px: "Contact" 94 by 44
+note  news.html at 375px: "App Store" 79 by 22 (a link inside a sentence; exempt under WCAG 2.5.8)
+note  news.html at 375px: "Google Play" 94 by 22 (a link inside a sentence; exempt under WCAG 2.5.8)
+note  news.html at 375px: "ryxapp.com" 90 by 22 (a link inside a sentence; exempt under WCAG 2.5.8)
+PASS  news.html at 375px: "Join the WeStreak waiting list" 208 by 51
+note  news.html at 375px: "Google Play" 94 by 22 (a link inside a sentence; exempt under WCAG 2.5.8)
+note  news.html at 375px: "ryxapp.com" 90 by 22 (a link inside a sentence; exempt under WCAG 2.5.8)
+note  news.html at 375px: "App Store" 79 by 22 (a link inside a sentence; exempt under WCAG 2.5.8)
+note  news.html at 375px: "westreakapp.com" 138 by 22 (a link inside a sentence; exempt under WCAG 2.5.8)
+note  news.html at 375px: "ryxapp.com" 90 by 22 (a link inside a sentence; exempt under WCAG 2.5.8)
+note  news.html at 375px: "App Store" 79 by 22 (a link inside a sentence; exempt under WCAG 2.5.8)
+PASS  news.html at 375px: "Apps" 56 by 44
+PASS  news.html at 375px: "Contact" 82 by 44
+PASS  news.html at 375px: "Privacy" 76 by 44
+PASS  news.html at 375px: "Accessibility" 124 by 44
+PASS  news.html at 375px: "Leeam Applications on Facebook" 56 by 56
+PASS  news.html at 375px: "Leeam Applications on Instagram" 56 by 56
+PASS  news.html at 375px: "Leeam Applications on TikTok" 56 by 56
+PASS  news.html at 375px: "Leeam Applications on YouTube" 56 by 56
+PASS  news.html at 375px: "Leeam Applications on LinkedIn" 56 by 56
+PASS  news.html at 1280px: "" 178 by 44
+PASS  news.html at 1280px: "Home" 74 by 44
+PASS  news.html at 1280px: "Apps" 70 by 44
+PASS  news.html at 1280px: "Contact" 94 by 44
+note  news.html at 1280px: "App Store" 79 by 22 (a link inside a sentence; exempt under WCAG 2.5.8)
+note  news.html at 1280px: "Google Play" 94 by 22 (a link inside a sentence; exempt under WCAG 2.5.8)
+note  news.html at 1280px: "ryxapp.com" 90 by 22 (a link inside a sentence; exempt under WCAG 2.5.8)
+note  news.html at 1280px: "Join the WeStreak waiting list" 234 by 22 (a link inside a sentence; exempt under WCAG 2.5.8)
+note  news.html at 1280px: "Google Play" 94 by 22 (a link inside a sentence; exempt under WCAG 2.5.8)
+note  news.html at 1280px: "ryxapp.com" 90 by 22 (a link inside a sentence; exempt under WCAG 2.5.8)
+note  news.html at 1280px: "App Store" 79 by 22 (a link inside a sentence; exempt under WCAG 2.5.8)
+note  news.html at 1280px: "westreakapp.com" 138 by 22 (a link inside a sentence; exempt under WCAG 2.5.8)
+note  news.html at 1280px: "ryxapp.com" 90 by 22 (a link inside a sentence; exempt under WCAG 2.5.8)
+note  news.html at 1280px: "App Store" 79 by 22 (a link inside a sentence; exempt under WCAG 2.5.8)
+PASS  news.html at 1280px: "Apps" 56 by 44
+PASS  news.html at 1280px: "Contact" 82 by 44
+PASS  news.html at 1280px: "Privacy" 76 by 44
+PASS  news.html at 1280px: "Accessibility" 124 by 44
+PASS  news.html at 1280px: "Leeam Applications on Facebook" 56 by 56
+PASS  news.html at 1280px: "Leeam Applications on Instagram" 56 by 56
+PASS  news.html at 1280px: "Leeam Applications on TikTok" 56 by 56
+PASS  news.html at 1280px: "Leeam Applications on YouTube" 56 by 56
+PASS  news.html at 1280px: "Leeam Applications on LinkedIn" 56 by 56
 PASS  contact.html at 375px: "" 178 by 44
 PASS  contact.html at 375px: "Home" 74 by 44
 PASS  contact.html at 375px: "Apps" 70 by 44
