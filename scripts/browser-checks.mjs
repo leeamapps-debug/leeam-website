@@ -19,8 +19,9 @@
 //   contact-names.txt                   whether each account name on the contact page stays on one line at five phone widths
 //   social-linkedin.txt                 the drawn size of LinkedIn's logo on every page, and that its shape and colour are untouched
 //   social-footer-375.png, social-footer-1280.png, social-contact-1280.png   close-ups of the social links, magnified twice
-//   store-badges.txt                    the drawn size of the App Store and Google Play badges on the apps page, and that both are untouched
+//   store-badges.txt                    the drawn size of the RYX and WeStreak store badges on the apps page, and that all are untouched
 //   store-badges-375.png, store-badges-1280.png, news-375.png, news-page-375.png   close-ups of the RYX block, the home page news list and the News page list, magnified twice
+//   westreak-badge-375.png, westreak-badge-1280.png   close-ups of the WeStreak block, magnified twice
 //
 // Usage:  node scripts/browser-checks.mjs [--axe /path/to/axe.min.js] [--zero-shot zero-before.png]
 
@@ -536,13 +537,16 @@ async function linkedinLogo(page, width) {
 // if either did not load, is not drawn in its file's own shape, the two are not the same height, the App Store badge
 // is not first, a badge link is under 44 pixels tall, or any border, rounding, shadow, filter, background or fading
 // has been put on a badge or its link.
+// Prompt 12 (16 December 2026): the WeStreak block carries the App Store badge on its own, because WeStreak is not on
+// Google Play yet. It must be 60 pixels tall, untouched in the same ways, and no smaller than RYX's App Store badge.
 const BADGE_FILES = {
   "app-store-badge.svg": { name: "App Store", ratio: 119.66407 / 40 },
   "google-play-badge.png": { name: "Google Play", ratio: 478 / 142 },
 };
 const badgeLines = [];
-async function storeBadges(page, width) {
-  const results = await evaluate(`(() => {
+const WESTREAK_STORE = "https://apps.apple.com/app/id6823546023";
+async function measureBadges(headingId) {
+  return evaluate(`(() => {
     const dress = (el, isLink) => {
       const cs = getComputedStyle(el);
       const d = [];
@@ -556,7 +560,7 @@ async function storeBadges(page, width) {
       return d.map((x) => (isLink ? 'link ' : '') + x);
     };
     const out = [];
-    document.querySelectorAll('article[aria-labelledby="ryx-heading"] .app-actions a.store-badge img').forEach((img) => {
+    document.querySelectorAll('article[aria-labelledby="${headingId}"] .app-actions a.store-badge img').forEach((img) => {
       const r = img.getBoundingClientRect();
       const link = img.closest('a');
       const lr = link.getBoundingClientRect();
@@ -569,6 +573,9 @@ async function storeBadges(page, width) {
     });
     return out;
   })()`);
+}
+async function storeBadges(page, width) {
+  const results = await measureBadges("ryx-heading");
   const order = results.map((r) => r.file).join(", ");
   if (order !== "app-store-badge.svg, google-play-badge.png") {
     badgeLines.push(`FAIL  ${page} at ${width}px: the RYX block's badges are [${order}], expected the App Store badge then the Google Play badge`);
@@ -586,6 +593,18 @@ async function storeBadges(page, width) {
   const appleFirst = sideBySide ? apple.left < google.left : apple.top < google.top;
   badgeLines.push(`${sameHeight ? "PASS" : "FAIL"}  ${page} at ${width}px: App Store badge is ${apple.h} px tall and Google Play badge is ${google.h} px tall (they must be the same height, so neither is smaller than the other)`);
   badgeLines.push(`${appleFirst ? "PASS" : "FAIL"}  ${page} at ${width}px: the badges sit ${sideBySide ? "side by side on one row" : "stacked, one above the other"}, App Store badge ${appleFirst ? "first" : "NOT first"}`);
+  // WeStreak's App Store badge, on its own until WeStreak is on Google Play (prompt 12)
+  const westreak = await measureBadges("westreak-heading");
+  if (westreak.length !== 1 || westreak[0].file !== "app-store-badge.svg" || westreak[0].href !== WESTREAK_STORE) {
+    badgeLines.push(`FAIL  ${page} at ${width}px: the WeStreak block's badges are [${westreak.map((r) => `${r.file} to ${r.href}`).join(", ")}], expected only the App Store badge, linked to ${WESTREAK_STORE}`);
+    return;
+  }
+  const [ws] = westreak;
+  const wsShapeOk = ws.h > 0 && Math.abs(ws.w / ws.h - BADGE_FILES[ws.file].ratio) < 0.01;
+  const wsOk = ws.loaded && wsShapeOk && Math.abs(ws.h - 60) < 0.1 && ws.link.h >= 44 && ws.dressed.length === 0;
+  badgeLines.push(`${wsOk ? "PASS" : "FAIL"}  ${page} at ${width}px: WeStreak App Store badge ("${ws.alt}") drawn ${ws.w} by ${ws.h} px${ws.loaded ? "" : " (file did not load)"}${wsShapeOk ? " in the file's own shape" : " NOT in the file's own shape"} (expected 60 px tall); its link's tap area is ${ws.link.w} by ${ws.link.h} px; ${ws.dressed.length ? "changed by " + ws.dressed.join(", ") : "no border, rounding, shadow, filter, background or fading"}`);
+  const notSmaller = ws.w >= apple.w - 0.1 && ws.h >= apple.h - 0.1;
+  badgeLines.push(`${notSmaller ? "PASS" : "FAIL"}  ${page} at ${width}px: WeStreak's App Store badge is ${ws.w} by ${ws.h} px and RYX's is ${apple.w} by ${apple.h} px (WeStreak's must not be smaller)`);
 }
 
 // ---------- run ----------
@@ -614,6 +633,7 @@ for (const page of PAGES) {
     if (page === "apps.html") {
       await storeBadges(page, width);
       await closeUp('article[aria-labelledby="ryx-heading"]', `store-badges-${width}.png`);
+      await closeUp('article[aria-labelledby="westreak-heading"]', `westreak-badge-${width}.png`);
     }
     if (page === "index.html" && width === 375) await closeUp(".news-list", "news-375.png");
     if (page === "news.html" && width === 375) await closeUp(".news-list", "news-page-375.png");

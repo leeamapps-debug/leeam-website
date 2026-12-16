@@ -16,7 +16,7 @@ PASS  prompt 09, check 1: images/social-linkedin.png exists and matches LinkedIn
 PASS  prompt 09, check 2: all seven pages end their footer social list with the LinkedIn link, logo only, named by aria-label
 PASS  prompt 09, check 3: contact.html's large social list ends with the LinkedIn logo followed by 'Leeam Applications'
 PASS  prompt 09, check 4: index.html JSON-LD parses and its sameAs list ends with the LinkedIn address
-PASS  prompt 09, check 5: news.html's last six news items are in order, led by 'Join the WeStreak waiting list.' with its link to the waiting list
+PASS  prompt 09, check 5: news.html's last six news items are in order, led by 'Join the WeStreak waiting list.', whose words stay without a link now the list is closed
 PASS  prompt 09, check 6: no page contains 'PLACEHOLDER:' and index.html keeps its three 'PLACEHOLDER PHOTO' comments
 PASS  prompt 09, check 7: no page's footer comment says 'while Liam asks TikTok'
 PASS  prompt 09, check 8: llms.txt contains the LinkedIn address
@@ -26,14 +26,22 @@ PASS  prompt 10, check 3: apps.html has no TestFlight link and no 'APP STORE LAU
 PASS  prompt 10, check 4: apps.html carries Apple's trademark line, word for word, directly after Google's
 PASS  prompt 10, check 5: apps.html's three description meta tags each contain 'now on the App Store and Google Play,'
 PASS  prompt 10, check 6: apps.html JSON-LD parses and RYX's installUrl lists the App Store address then the Google Play address
-PASS  prompt 10, check 7: news.html has seven news items in order, led by 'RYX is out now on the App Store.' with the approved text and its links to the App Store, Google Play and ryxapp.com
+PASS  prompt 10, check 7: news.html has its 8 news items in order, and the 2 December item 'RYX is out now on the App Store.' has the approved text and its links to the App Store, Google Play and ryxapp.com
 PASS  prompt 10, check 8: llms.txt has the new 'Where to get RYX today' line with both store addresses and no longer says 'Coming soon to the App Store'
-PASS  prompt 11, check 1: news.html has its title, description, canonical link and one h1 reading 'News', and lists all 7 news items, newest first
+PASS  prompt 11, check 1: news.html has its title, description, canonical link and one h1 reading 'News', and lists all 8 news items, newest first
 PASS  prompt 11, check 2: index.html shows exactly 4 news items and they match the first 4 on news.html in date, heading and wording
 PASS  prompt 11, check 3: index.html has one link to news.html, reading 'See all news', after the list and inside the News panel
 PASS  prompt 11, check 4: neither index.html nor news.html links to testflight.apple.com
 PASS  prompt 11, check 5: the 2 November item (both pages) and the 30 September item (news.html) carry the App Store update line and its link
 PASS  prompt 11, check 6: sitemap.xml lists news.html and llms.txt has its News line
+PASS  prompt 12, check 1: news.html is led by the 14 December item 'WeStreak is out now on the App Store.' with the approved text and exactly its two links
+PASS  prompt 12, check 2: index.html has exactly four news items and the 30 October item is not one of them
+PASS  prompt 12, check 3: neither index.html nor news.html links to the waiting list, and both keep the 26 November paragraph word for word
+PASS  prompt 12, check 4: the 26 November item (both pages) and the 30 October item (news.html) carry their update lines, each with one App Store link
+PASS  prompt 12, check 5: the WeStreak block has the App Store badge link, then 'Coming soon to Android', then the westreakapp.com link, no Google Play link, the unchanged badge file and the Google Play launch day comment
+PASS  prompt 12, check 6: apps.html's three descriptions are the approved text, its JSON-LD parses, WeStreak is iOS with its App Store installUrl, and RYX's entry is unchanged
+PASS  prompt 12, check 7: llms.txt has the new WeStreak line with its App Store address and no longer says 'is coming soon to iPhone and Android'
+PASS  prompt 12, check 8: none of the files prompt 12 may change contains an em dash or an en dash
 
-7 page(s) checked, 36 pass line(s), 0 failure(s)
+7 page(s) checked, 44 pass line(s), 0 failure(s)
 RESULT: PASS

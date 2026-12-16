@@ -34,8 +34,10 @@ RootWebArea: "Our apps | Leeam Applications"
         text: "WeStreak: Habit Tracker for 2"
       paragraph
         text: "WeStreak is a habit tracker for two people. You and your partner, or a friend, tick off your habits on one shared grid and keep one streak going together. One p…"
+      link: "Download on the App Store" -> https://apps.apple.com/app/id6823546023
+        image: "Download on the App Store"
       paragraph
-        text: "Coming soon to iPhone and Android"
+        text: "Coming soon to Android"
       link: "Visit westreakapp.com" -> https://westreakapp.com/
         text: "Visit westreakapp.com"
     paragraph

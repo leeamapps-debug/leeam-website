@@ -24,6 +24,19 @@ RootWebArea: "News | Leeam Applications"
       list
         listitem
           time
+            text: "14 December 2026"
+          heading: "WeStreak is out now on the App Store." level 2
+            text: "WeStreak is out now on the App Store."
+          paragraph
+            text: "Our second app, WeStreak, is now live on the"
+            link: "App Store" -> https://apps.apple.com/app/id6823546023
+              text: "App Store"
+            text: "for iPhone. It's a habit tracker for two people. You and your partner, or a friend, tick off your habits on one shared grid and keep one streak going together, …"
+            link: "westreakapp.com" -> https://westreakapp.com/
+              text: "westreakapp.com"
+            text: "."
+        listitem
+          time
             text: "2 December 2026"
           heading: "RYX is out now on the App Store." level 2
             text: "RYX is out now on the App Store."
@@ -44,10 +57,12 @@ RootWebArea: "News | Leeam Applications"
           heading: "Join the WeStreak waiting list." level 2
             text: "Join the WeStreak waiting list."
           paragraph
-            text: "WeStreak, our habit tracker for two, now has a waiting list. Join it and you'll get your first month of WeStreak Premium free when the app launches."
-            link: "Join the WeStreak waiting list" -> https://westreakapp.com/#waiting-list
-              text: "Join the WeStreak waiting list"
-            text: "."
+            text: "WeStreak, our habit tracker for two, now has a waiting list. Join it and you'll get your first month of WeStreak Premium free when the app launches. Join the We…"
+          paragraph
+            text: "Update, 14 December 2026: the waiting list is now closed, and WeStreak is now on the"
+            link: "App Store" -> https://apps.apple.com/app/id6823546023
+              text: "App Store"
+            text: "for iPhone."
         listitem
           time
             text: "2 November 2026"
@@ -76,6 +91,11 @@ RootWebArea: "News | Leeam Applications"
             link: "westreakapp.com" -> https://westreakapp.com/
               text: "westreakapp.com"
             text: "."
+          paragraph
+            text: "Update, 14 December 2026: WeStreak is now on the"
+            link: "App Store" -> https://apps.apple.com/app/id6823546023
+              text: "App Store"
+            text: "for iPhone."
         listitem
           time
             text: "14 October 2026"
