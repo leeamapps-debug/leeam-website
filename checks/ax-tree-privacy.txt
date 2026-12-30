@@ -27,12 +27,21 @@ RootWebArea: "Privacy notice | Leeam Applications"
       link: "info@leeamapplications.com" -> mailto:info@leeamapplications.com
         text: "info@leeamapplications.com"
       text: "."
+    paragraph
+      text: "Leeam Applications is the trading name of Liam O'Rourke and Lee Roberts, in partnership."
+    paragraph
+      text: "Postal address: Leeam Applications, Lytchett House, 13 Freeland Park, Wareham Road, Poole, Dorset, BH16 6FA."
+    paragraph
+      text: "ICO registration number: ZC323699."
     heading: "What this notice covers" level 2
       text: "What this notice covers"
     paragraph
       text: "This notice covers this website only. Each of our apps has its own privacy policy, because an app can do things a website does not. The privacy policy for RYX i…"
       link: "ryxapp.com/privacy.html" -> https://ryxapp.com/privacy.html
         text: "ryxapp.com/privacy.html"
+      text: ". The privacy policy for WeStreak is at"
+      link: "westreakapp.com/privacy" -> https://westreakapp.com/privacy
+        text: "westreakapp.com/privacy"
       text: "."
     heading: "No cookies, no tracking" level 2
       text: "No cookies, no tracking"
@@ -66,7 +75,7 @@ RootWebArea: "Privacy notice | Leeam Applications"
     paragraph
       text: "If we change this notice, we will update this page and the date below."
     paragraph
-      text: "Effective date: 14 October 2026."
+      text: "Effective date: 30 December 2026."
   contentinfo
     navigation: "Footer"
       list

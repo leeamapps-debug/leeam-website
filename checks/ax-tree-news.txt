@@ -24,6 +24,22 @@ RootWebArea: "News | Leeam Applications"
       list
         listitem
           time
+            text: "30 December 2026"
+          heading: "WeStreak is out now on Google Play." level 2
+            text: "WeStreak is out now on Google Play."
+          paragraph
+            text: "WeStreak, our habit tracker for two, is now live on"
+            link: "Google Play" -> https://play.google.com/store/apps/details?id=com.westreak.app
+              text: "Google Play"
+            text: "for Android, and it's already on the"
+            link: "App Store" -> https://apps.apple.com/app/id6823546023
+              text: "App Store"
+            text: "for iPhone. An iPhone and an Android phone can pair with each other, so you and your partner, or a friend, can keep one streak going together whichever phones y…"
+            link: "westreakapp.com" -> https://westreakapp.com/
+              text: "westreakapp.com"
+            text: "."
+        listitem
+          time
             text: "14 December 2026"
           heading: "WeStreak is out now on the App Store." level 2
             text: "WeStreak is out now on the App Store."
@@ -35,6 +51,11 @@ RootWebArea: "News | Leeam Applications"
             link: "westreakapp.com" -> https://westreakapp.com/
               text: "westreakapp.com"
             text: "."
+          paragraph
+            text: "Update, 30 December 2026: WeStreak is now on"
+            link: "Google Play" -> https://play.google.com/store/apps/details?id=com.westreak.app
+              text: "Google Play"
+            text: "for Android too."
         listitem
           time
             text: "2 December 2026"
@@ -96,6 +117,11 @@ RootWebArea: "News | Leeam Applications"
             link: "App Store" -> https://apps.apple.com/app/id6823546023
               text: "App Store"
             text: "for iPhone."
+          paragraph
+            text: "Update, 30 December 2026: WeStreak is now on"
+            link: "Google Play" -> https://play.google.com/store/apps/details?id=com.westreak.app
+              text: "Google Play"
+            text: "for Android too."
         listitem
           time
             text: "14 October 2026"
@@ -110,6 +136,11 @@ RootWebArea: "News | Leeam Applications"
             text: "RYX is with Apple for review."
           paragraph
             text: "Our first app, RYX, an AI voice calendar and planner, has been sent to Apple for App Store review. We'll share the news here as soon as it's live."
+          paragraph
+            text: "Update, 2 December 2026: RYX is now on the"
+            link: "App Store" -> https://apps.apple.com/app/id6795092612
+              text: "App Store"
+            text: "for iPhone."
         listitem
           time
             text: "30 September 2026"

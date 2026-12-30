@@ -30,13 +30,13 @@ RootWebArea: "Contact | Leeam Applications"
         link: "Leeam Applications on Facebook" -> https://www.facebook.com/profile.php?id=61582232072676
           text: "Leeam Applications"
       listitem
-        link: "Leeam Applications on Instagram" -> https://www.instagram.com/leeam_applications/
+        link: "leeam_applications on Instagram" -> https://www.instagram.com/leeam_applications/
           text: "leeam_applications"
       listitem
-        link: "Leeam Applications on TikTok" -> https://www.tiktok.com/@leeamapps
+        link: "@leeamapps on TikTok" -> https://www.tiktok.com/@leeamapps
           text: "@leeamapps"
       listitem
-        link: "Leeam Applications on YouTube" -> https://www.youtube.com/@LeeamApplications
+        link: "@LeeamApplications on YouTube" -> https://www.youtube.com/@LeeamApplications
           text: "@LeeamApplications"
       listitem
         link: "Leeam Applications on LinkedIn" -> https://www.linkedin.com/company/leeamapplications/

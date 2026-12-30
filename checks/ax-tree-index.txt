@@ -30,6 +30,22 @@ RootWebArea: "Leeam Applications: Apps that work for everyone"
       list
         listitem
           time
+            text: "30 December 2026"
+          heading: "WeStreak is out now on Google Play." level 3
+            text: "WeStreak is out now on Google Play."
+          paragraph
+            text: "WeStreak, our habit tracker for two, is now live on"
+            link: "Google Play" -> https://play.google.com/store/apps/details?id=com.westreak.app
+              text: "Google Play"
+            text: "for Android, and it's already on the"
+            link: "App Store" -> https://apps.apple.com/app/id6823546023
+              text: "App Store"
+            text: "for iPhone. An iPhone and an Android phone can pair with each other, so you and your partner, or a friend, can keep one streak going together whichever phones y…"
+            link: "westreakapp.com" -> https://westreakapp.com/
+              text: "westreakapp.com"
+            text: "."
+        listitem
+          time
             text: "14 December 2026"
           heading: "WeStreak is out now on the App Store." level 3
             text: "WeStreak is out now on the App Store."
@@ -41,6 +57,11 @@ RootWebArea: "Leeam Applications: Apps that work for everyone"
             link: "westreakapp.com" -> https://westreakapp.com/
               text: "westreakapp.com"
             text: "."
+          paragraph
+            text: "Update, 30 December 2026: WeStreak is now on"
+            link: "Google Play" -> https://play.google.com/store/apps/details?id=com.westreak.app
+              text: "Google Play"
+            text: "for Android too."
         listitem
           time
             text: "2 December 2026"
@@ -67,24 +88,6 @@ RootWebArea: "Leeam Applications: Apps that work for everyone"
           paragraph
             text: "Update, 14 December 2026: the waiting list is now closed, and WeStreak is now on the"
             link: "App Store" -> https://apps.apple.com/app/id6823546023
-              text: "App Store"
-            text: "for iPhone."
-        listitem
-          time
-            text: "2 November 2026"
-          heading: "RYX is out now on Google Play." level 3
-            text: "RYX is out now on Google Play."
-          paragraph
-            text: "Our first app, RYX, is now live on"
-            link: "Google Play" -> https://play.google.com/store/apps/details?id=com.ryx.app
-              text: "Google Play"
-            text: "for Android phones. The iPhone version is still with Apple for review, and you can try it early through TestFlight. Find out more at"
-            link: "ryxapp.com" -> https://ryxapp.com/
-              text: "ryxapp.com"
-            text: "."
-          paragraph
-            text: "Update, 2 December 2026: RYX is now on the"
-            link: "App Store" -> https://apps.apple.com/app/id6795092612
               text: "App Store"
             text: "for iPhone."
       paragraph

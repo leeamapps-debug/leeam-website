@@ -18,6 +18,7 @@
     "html-lang-valid",
     "image-alt",
     "image-redundant-alt",
+    "label-content-name-mismatch",
     "landmark-banner-is-top-level",
     "landmark-contentinfo-is-top-level",
     "landmark-main-is-top-level",
@@ -38,5 +39,5 @@
     "skip-link",
     "target-size"
   ],
-  "version": "4.10.3"
+  "version": "4.14.0"
 }

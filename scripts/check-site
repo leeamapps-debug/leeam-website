@@ -638,10 +638,9 @@ def check_prompt08(pages):
         h2s = [n for n in art.iter() if n.tag == "h2" and n.attrs.get("id") == "westreak-heading"]
         if not h2s or h2s[0].text().strip() != "WeStreak: Habit Tracker for 2":
             bad("apps.html: WeStreak heading is not exactly 'WeStreak: Habit Tracker for 2'")
-        ps = [n.text().strip() for n in art.iter() if n.tag == "p"]
-        # Prompt 12 (16 December 2026): WeStreak is on the App Store now, so only Android is still to come.
-        if "Coming soon to Android" not in ps:
-            bad("apps.html: WeStreak block has no paragraph 'Coming soon to Android'")
+        # Prompt 13 (30 December 2026): WeStreak is on Google Play now, so its link replaces "Coming soon to Android".
+        if not any(n.tag == "a" and n.attrs.get("href") == WESTREAK_PLAY_URL for n in art.iter()):
+            bad(f"apps.html: WeStreak block has no link to {WESTREAK_PLAY_URL}")
         if not any(n.tag == "a" and n.attrs.get("href") == WESTREAK_URL for n in art.iter()):
             bad(f"apps.html: WeStreak block has no link to {WESTREAK_URL}")
 
@@ -904,7 +903,7 @@ RYX_SITE_URL = "https://ryxapp.com"
 APPLE_TRADEMARK_LINE = ("Apple and the Apple logo are trademarks of Apple Inc., registered in the U.S. "
                         "and other countries and regions. App Store is a service mark of Apple Inc.")
 STORES_PHRASE = "now on the App Store and Google Play,"
-NEWS_ORDER_10 = ["2026-12-14", "2026-12-02", "2026-11-26", "2026-11-02", "2026-10-30", "2026-10-14", "2026-10-12", "2026-09-30"]
+NEWS_ORDER_10 = ["2026-12-30", "2026-12-14", "2026-12-02", "2026-11-26", "2026-11-02", "2026-10-30", "2026-10-14", "2026-10-12", "2026-09-30"]
 NEWS_HEADING_10 = "RYX is out now on the App Store."
 NEWS_HTML_10 = ('<p>Our first app, RYX, is now live on the <a href="' + APP_STORE_URL + '">App Store</a> for iPhone, '
                 'and it\'s already on <a href="' + PLAY_URL + '">Google Play</a> for Android. Tap the orb, say what '
@@ -975,16 +974,17 @@ def check_prompt10(pages):
             problems.append("apps.html: the App Store badge comes after the Google Play badge; Apple's rules put it first")
     report(2, problems, "the RYX block's actions are the App Store badge link (one img, alt 'Download on the App Store'), then the Google Play badge link, then the ryxapp.com link")
 
-    # 3. The TestFlight button and the launch-day reminder are gone; WeStreak's reminder stays.
+    # 3. The TestFlight button and the launch-day reminder are gone. Prompt 13 (30 December 2026): WeStreak's
+    # reminder is gone too, because both its badges are up.
     problems = []
     tf = [a for a in find_all(root, "a") if "testflight.apple.com" in a.attrs.get("href", "")]
     if tf or "testflight.apple.com" in raw:
         problems.append("apps.html still links to testflight.apple.com")
     if "APP STORE LAUNCH DAY" in raw:
         problems.append("apps.html still contains the 'APP STORE LAUNCH DAY' comment")
-    if "WESTREAK LAUNCH DAY" not in raw:
-        problems.append("apps.html has lost the 'WESTREAK LAUNCH DAY' comment")
-    report(3, problems, "apps.html has no TestFlight link and no 'APP STORE LAUNCH DAY' comment, and keeps the 'WESTREAK LAUNCH DAY' comment")
+    if "WESTREAK LAUNCH DAY" in raw:
+        problems.append("apps.html still contains the 'WESTREAK LAUNCH DAY' comment")
+    report(3, problems, "apps.html has no TestFlight link and no 'APP STORE LAUNCH DAY' or 'WESTREAK LAUNCH DAY' comment")
 
     # 4. Apple's trademark line, directly after Google's, with the same class.
     problems = []
@@ -1087,7 +1087,7 @@ NEWS_PAGE_TITLE = "News | Leeam Applications"
 NEWS_PAGE_DESCRIPTION = ("News from Leeam Applications, an independent app studio from Northamptonshire, UK: "
                          "app launches, updates and what we're working on.")
 NEWS_PAGE_URL = SITE_URL + "news.html"
-NEWS_ORDER_11 = ["2026-12-14", "2026-12-02", "2026-11-26", "2026-11-02", "2026-10-30", "2026-10-14", "2026-10-12", "2026-09-30"]
+NEWS_ORDER_11 = ["2026-12-30", "2026-12-14", "2026-12-02", "2026-11-26", "2026-11-02", "2026-10-30", "2026-10-14", "2026-10-12", "2026-09-30"]
 HOME_NEWS_COUNT = 4
 SEE_ALL_NEWS = "See all news"
 BETA_UPDATE_LINE = "Update, 2 December 2026: RYX is now on the App Store for iPhone."
@@ -1200,9 +1200,10 @@ def check_prompt11(pages):
             problems.append(f"{name} links to testflight.apple.com")
     report(4, problems, "neither index.html nor news.html links to testflight.apple.com")
 
-    # 5. The two beta posts carry the update line, with its App Store link.
+    # 5. The two beta posts carry the update line, with its App Store link. Prompt 13 (30 December 2026): the
+    # 2 November post has dropped off the home page, so both are looked for on news.html only.
     problems = []
-    for name, items, wanted in (("news.html", full, ("2026-11-02", "2026-09-30")), ("index.html", home, ("2026-11-02",))):
+    for name, items, wanted in (("news.html", full, ("2026-11-02", "2026-09-30")),):
         for date in wanted:
             found = [li for li in items or [] if news_summary(li)["datetime"] == [date]]
             if len(found) != 1:
@@ -1215,7 +1216,7 @@ def check_prompt11(pages):
             hrefs = [a.attrs.get("href") for a in find_all(updates[0], "a")]
             if hrefs != [APP_STORE_URL]:
                 problems.append(f"{name}: the {date} update line links to {hrefs}, expected one link to {APP_STORE_URL}")
-    report(5, problems, "the 2 November item (both pages) and the 30 September item (news.html) carry the App Store update line and its link")
+    report(5, problems, "the 2 November and 30 September items on news.html carry the App Store update line and its link")
 
     # 6. The sitemap and llms.txt know about the page.
     problems = []
@@ -1248,15 +1249,8 @@ COMING_SOON_WORDS = ("Our next app, WeStreak, is a habit tracker for two people.
                      "share one grid and keep one streak going together. It's coming soon to iPhone and Android, and "
                      "its website is now live at westreakapp.com.")
 COMING_SOON_UPDATE = "Update, 14 December 2026: WeStreak is now on the App Store for iPhone."
-APPS_DESCRIPTION_12 = ("Apps by Leeam Applications: RYX, the AI voice calendar and tasks app that works with VoiceOver "
-                       "and TalkBack, now on the App Store and Google Play, and WeStreak, a habit tracker for two, now "
-                       "on the App Store.")
 # SHA-256 of RYX's JSON-LD entry as it stood at prompt 11 (keys sorted), to prove it has not changed.
 RYX_LD_SHA256 = "208b0c232692fbde966b7dc897247427a0a8a3d9a6f922abe89e611cd4276d9b"
-LLMS_WESTREAK_LINE = ("- WeStreak: Habit Tracker for 2. WeStreak is a habit tracker for two people. You and your "
-                      "partner, or a friend, tick off your habits on one shared grid and keep one streak going "
-                      "together. One plan covers you both. WeStreak is made by Leeam Applications and is now on the "
-                      "App Store for iPhone at " + WESTREAK_APP_STORE_URL + ", and coming soon to Android.")
 FILES_12 = ["index.html", "news.html", "apps.html", "llms.txt", "sitemap.xml", "styles.css",
             "scripts/check-site", "scripts/browser-checks.mjs"]
 
@@ -1277,41 +1271,44 @@ def check_prompt12(pages):
     def dated(items, date):
         return [li for li in items or [] if news_summary(li)["datetime"] == [date]]
 
-    def update_problems(name, items, date, words, update):
-        """The item must hold its own paragraph word for word, then the update paragraph with its one link."""
+    def update_problems(name, items, date, words, *updates):
+        """The item must hold its own paragraph word for word, then each update paragraph with its one link."""
         found = dated(items, date)
         if len(found) != 1:
             return [f"{name} has {len(found)} news items dated {date}, expected 1"]
         paragraphs = [n for n in found[0].iter() if n.tag == "p"]
         said = [node_words(n) for n in paragraphs]
-        if said != [words, update]:
-            return [f"{name}: the {date} item's paragraphs are {said}, expected {[words, update]}"]
-        if links_in(paragraphs[1]) != [WESTREAK_APP_STORE_URL]:
-            return [f"{name}: the {date} update line links to {links_in(paragraphs[1])}, expected one link to {WESTREAK_APP_STORE_URL}"]
-        return []
+        want = [words] + [text for text, url in updates]
+        if said != want:
+            return [f"{name}: the {date} item's paragraphs are {said}, expected {want}"]
+        return [f"{name}: the {date} update line links to {links_in(p)}, expected one link to {url}"
+                for p, (text, url) in zip(paragraphs[1:], updates) if links_in(p) != [url]]
 
     iroot, iraw = parse(os.path.join(ROOT, "index.html"))
     nroot, nraw = parse(os.path.join(ROOT, "news.html"))
     aroot, araw = parse(os.path.join(ROOT, "apps.html"))
     home, full = news_items(iroot) or [], news_items(nroot) or []
 
-    # 1. The new post leads news.html, word for word. check_prompt11 compares index.html with it.
+    # 1. The 14 December post, word for word. check_prompt11 compares index.html with it. Prompt 13
+    # (30 December 2026) added a newer post above it, so it is found by its date, and an update line after it.
     problems = []
-    if not full:
-        problems.append("news.html has no news items")
+    found = dated(full, NEWS_DATE_12)
+    if len(found) != 1:
+        problems.append(f"news.html has {len(found)} news items dated {NEWS_DATE_12}, expected 1")
     else:
-        first = full[0]
-        said = news_summary(first)
-        times = [node_words(n) for n in find_all(first, "time")]
-        if said["datetime"] != [NEWS_DATE_12] or times != ["14 December 2026"]:
-            problems.append(f"news.html first news item is dated {said['datetime']} and reads {times}, expected {NEWS_DATE_12} and '14 December 2026'")
+        item = found[0]
+        said = news_summary(item)
+        times = [node_words(n) for n in find_all(item, "time")]
+        if times != ["14 December 2026"]:
+            problems.append(f"news.html 14 December news date reads {times}, expected '14 December 2026'")
         if said["heading"] != [NEWS_HEADING_12]:
-            problems.append(f"news.html first news heading is {said['heading']}, expected '{NEWS_HEADING_12}'")
-        if len(said["paragraphs"]) != 1 or nraw.count(NEWS_HTML_12) != 1:
-            problems.append("news.html first news paragraph is not word for word the approved text")
-        if links_in(first) != [WESTREAK_APP_STORE_URL, WESTREAK_URL]:
-            problems.append(f"news.html first news item links to {links_in(first)}, expected {[WESTREAK_APP_STORE_URL, WESTREAK_URL]}")
-    report(1, problems, f"news.html is led by the 14 December item '{NEWS_HEADING_12}' with the approved text and exactly its two links")
+            problems.append(f"news.html 14 December news heading is {said['heading']}, expected '{NEWS_HEADING_12}'")
+        if nraw.count(NEWS_HTML_12) != 1 or said["paragraphs"][1:] != [PLAY_UPDATE_13]:
+            problems.append("news.html 14 December news item is not the approved paragraph, word for word, then the Google Play update line")
+        want = [WESTREAK_APP_STORE_URL, WESTREAK_URL, WESTREAK_PLAY_URL]
+        if links_in(item) != want:
+            problems.append(f"news.html 14 December news item links to {links_in(item)}, expected {want}")
+    report(1, problems, f"news.html has the 14 December item '{NEWS_HEADING_12}' with the approved text, the Google Play update line and exactly their three links")
 
     # 2. The home page still shows four posts, and the 30 October one has dropped off.
     problems = []
@@ -1331,51 +1328,30 @@ def check_prompt12(pages):
             problems.append(f"{name}: the 26 November item does not keep its paragraph word for word, ending 'Join the WeStreak waiting list.'")
     report(3, problems, "neither index.html nor news.html links to the waiting list, and both keep the 26 November paragraph word for word")
 
-    # 4. The update lines on the two older WeStreak posts.
-    problems = update_problems("news.html", full, "2026-11-26", WAITING_LIST_WORDS, WAITING_LIST_UPDATE)
-    problems += update_problems("index.html", home, "2026-11-26", WAITING_LIST_WORDS, WAITING_LIST_UPDATE)
-    problems += update_problems("news.html", full, "2026-10-30", COMING_SOON_WORDS, COMING_SOON_UPDATE)
-    report(4, problems, "the 26 November item (both pages) and the 30 October item (news.html) carry their update lines, each with one App Store link")
+    # 4. The update lines on the two older WeStreak posts. Prompt 13 (30 December 2026) added the Google Play
+    # line at the end of the 30 October post.
+    waiting = (WAITING_LIST_UPDATE, WESTREAK_APP_STORE_URL)
+    problems = update_problems("news.html", full, "2026-11-26", WAITING_LIST_WORDS, waiting)
+    problems += update_problems("index.html", home, "2026-11-26", WAITING_LIST_WORDS, waiting)
+    problems += update_problems("news.html", full, "2026-10-30", COMING_SOON_WORDS,
+                                (COMING_SOON_UPDATE, WESTREAK_APP_STORE_URL), (PLAY_UPDATE_13, WESTREAK_PLAY_URL))
+    report(4, problems, "the 26 November item (both pages) and the 30 October item (news.html) carry their update lines in order, each with its one store link")
 
-    # 5. The WeStreak block: App Store badge, "Coming soon to Android", westreakapp.com, and no Google badge.
+    # Checks 5, 6 and 7 described WeStreak before it was on Google Play. Prompt 13 (30 December 2026) retired the
+    # parts that check_prompt13 now covers (the row of actions, the descriptions, WeStreak's JSON-LD entry and its
+    # llms.txt line) and kept the rest.
+
+    # 5. The WeStreak block does not go back to its first "coming soon" line.
     problems = []
     arts = [n for n in find_all(aroot, "article") if n.attrs.get("aria-labelledby") == "westreak-heading"]
-    rows = [n for n in arts[0].iter() if n.tag == "div" and "app-actions" in n.attrs.get("class", "").split()] if arts else []
-    if len(rows) != 1:
-        problems.append(f"apps.html: found {len(rows)} app-actions rows in the WeStreak block, expected 1")
-    else:
-        kids = rows[0].children
-        got = [c.attrs.get("href") if c.tag == "a" else node_words(c) for c in kids]
-        want = [WESTREAK_APP_STORE_URL, "Coming soon to Android", WESTREAK_URL]
-        if got != want or [c.tag for c in kids] != ["a", "p", "a"]:
-            problems.append(f"apps.html: the WeStreak block's actions are {got}, expected {want} in that order")
-        else:
-            a = kids[0]
-            if "store-badge" not in a.attrs.get("class", "").split():
-                problems.append("apps.html: the WeStreak App Store link does not use the store-badge class")
-            if [c.tag for c in a.children] != ["img"] or a.text().strip():
-                problems.append("apps.html: the WeStreak App Store link must contain only one img and no text")
-            else:
-                for k, v in {"src": APP_STORE_BADGE, "alt": APP_STORE_ALT, "width": "120", "height": "40"}.items():
-                    if a.children[0].attrs.get(k) != v:
-                        problems.append(f"apps.html: WeStreak App Store badge img {k} is {a.children[0].attrs.get(k)!r}, expected {v!r}")
-        if any("play.google.com" in (h or "") for h in links_in(arts[0])):
-            problems.append("apps.html: the WeStreak block links to play.google.com, but WeStreak is not on Google Play yet")
-        if "Coming soon to iPhone and Android" in [node_words(n) for n in find_all(arts[0], "p")]:
-            problems.append("apps.html: the WeStreak block still says 'Coming soon to iPhone and Android'")
-    badge_path = os.path.join(ROOT, APP_STORE_BADGE)
-    if not os.path.exists(badge_path) or sha256_of(badge_path) != APP_STORE_BADGE_SHA256:
-        problems.append(f"{APP_STORE_BADGE} is missing or has been changed")
-    if "WESTREAK LAUNCH DAY ON GOOGLE PLAY" not in araw:
-        problems.append("apps.html does not contain the 'WESTREAK LAUNCH DAY ON GOOGLE PLAY' comment")
-    report(5, problems, "the WeStreak block has the App Store badge link, then 'Coming soon to Android', then the westreakapp.com link, no Google Play link, the unchanged badge file and the Google Play launch day comment")
+    if len(arts) != 1:
+        problems.append(f"apps.html has {len(arts)} WeStreak blocks, expected 1")
+    elif "Coming soon to iPhone and Android" in [node_words(n) for n in find_all(arts[0], "p")]:
+        problems.append("apps.html: the WeStreak block still says 'Coming soon to iPhone and Android'")
+    report(5, problems, "apps.html has one WeStreak block and it does not say 'Coming soon to iPhone and Android'")
 
-    # 6. The three descriptions, and the JSON-LD.
+    # 6. The JSON-LD parses and RYX's entry has not changed.
     problems = []
-    for attr, key in (("name", "description"), ("property", "og:description"), ("name", "twitter:description")):
-        found = [m.attrs.get("content") for m in find_all(aroot, "meta") if m.attrs.get(attr) == key]
-        if found != [APPS_DESCRIPTION_12]:
-            problems.append(f"apps.html {key} is {found}, expected '{APPS_DESCRIPTION_12}'")
     entries = {}
     for s in find_all(aroot, "script"):
         if s.attrs.get("type") == "application/ld+json":
@@ -1385,25 +1361,17 @@ def check_prompt12(pages):
                         entries[item.get("name")] = item
             except json.JSONDecodeError as e:
                 problems.append(f"apps.html JSON-LD does not parse ({e})")
-    ws = entries.get("WeStreak", {})
-    if ws.get("operatingSystem") != "iOS":
-        problems.append(f"apps.html JSON-LD: WeStreak operatingSystem is {ws.get('operatingSystem')!r}, expected 'iOS'")
-    if ws.get("installUrl") != [WESTREAK_APP_STORE_URL]:
-        problems.append(f"apps.html JSON-LD: WeStreak installUrl is {ws.get('installUrl')!r}, expected {[WESTREAK_APP_STORE_URL]}")
     ryx = json.dumps(entries.get("RYX"), sort_keys=True).encode("utf-8")
     if hashlib.sha256(ryx).hexdigest() != RYX_LD_SHA256:
         problems.append("apps.html JSON-LD: RYX's entry has changed")
-    report(6, problems, "apps.html's three descriptions are the approved text, its JSON-LD parses, WeStreak is iOS with its App Store installUrl, and RYX's entry is unchanged")
+    report(6, problems, "apps.html's JSON-LD parses and RYX's entry is unchanged")
 
-    # 7. llms.txt says WeStreak is on the App Store.
+    # 7. llms.txt does not go back to its first "coming soon" line.
     problems = []
     with open(os.path.join(ROOT, "llms.txt"), encoding="utf-8") as f:
-        ltext = f.read()
-    if ltext.split("\n").count(LLMS_WESTREAK_LINE) != 1:
-        problems.append("llms.txt does not contain the new WeStreak line exactly once")
-    if "is coming soon to iPhone and Android" in ltext:
-        problems.append("llms.txt still says WeStreak 'is coming soon to iPhone and Android'")
-    report(7, problems, "llms.txt has the new WeStreak line with its App Store address and no longer says 'is coming soon to iPhone and Android'")
+        if "is coming soon to iPhone and Android" in f.read():
+            problems.append("llms.txt still says WeStreak 'is coming soon to iPhone and Android'")
+    report(7, problems, "llms.txt does not say 'is coming soon to iPhone and Android'")
 
     # 8. No long dashes: VoiceOver does not read them. Written as codes here so this file passes too.
     problems = []
@@ -1414,6 +1382,258 @@ def check_prompt12(pages):
             if char in text:
                 problems.append(f"{rel} contains {text.count(char)} {kind} dash(es)")
     report(8, problems, "none of the files prompt 12 may change contains an em dash or an en dash")
+
+
+# Prompt 13 (30 December 2026): WeStreak went live on Google Play on 30 December 2026. The news gets a new
+# first post, three older posts get an update line, the WeStreak block gets Google's official badge after
+# Apple's, the privacy notice gets the WeStreak policy link, the partners' names, the business address and the
+# ICO number, and three spoken labels on the contact page start with the name shown.
+WESTREAK_PLAY_URL = "https://play.google.com/store/apps/details?id=com.westreak.app"
+NEWS_DATE_13 = "2026-12-30"
+NEWS_HEADING_13 = "WeStreak is out now on Google Play."
+NEWS_HTML_13 = ('<p>WeStreak, our habit tracker for two, is now live on <a href="' + WESTREAK_PLAY_URL + '">Google Play</a> '
+                'for Android, and it\'s already on the <a href="' + WESTREAK_APP_STORE_URL + '">App Store</a> for iPhone. '
+                'An iPhone and an Android phone can pair with each other, so you and your partner, or a friend, can keep '
+                'one streak going together whichever phones you have. It\'s free to download, and one plan covers you both. '
+                'Find out more at <a href="' + WESTREAK_URL + '">westreakapp.com</a>.</p>')
+PLAY_UPDATE_13 = "Update, 30 December 2026: WeStreak is now on Google Play for Android too."
+APPS_DESCRIPTION_13 = ("Apps by Leeam Applications: RYX, the AI voice calendar and tasks app that works with VoiceOver "
+                       "and TalkBack, now on the App Store and Google Play, and WeStreak, a habit tracker for two, also "
+                       "now on the App Store and Google Play.")
+CONTACT_DESCRIPTION_13 = ("Get in touch with Leeam Applications by email at info@leeamapplications.com, or find us on "
+                          "Facebook, Instagram, TikTok, YouTube and LinkedIn.")
+LLMS_WESTREAK_LINE_13 = ("- WeStreak: Habit Tracker for 2. WeStreak is a habit tracker for two people. You and your "
+                         "partner, or a friend, tick off your habits on one shared grid and keep one streak going "
+                         "together. One plan covers you both. WeStreak is made by Leeam Applications and is now on the "
+                         "App Store for iPhone at " + WESTREAK_APP_STORE_URL + ", and on Google Play for Android at "
+                         + WESTREAK_PLAY_URL + ".")
+PRIVACY_WHO_13 = ["Leeam Applications is the trading name of Liam O'Rourke and Lee Roberts, in partnership.",
+                  "Postal address: Leeam Applications, Lytchett House, 13 Freeland Park, Wareham Road, Poole, Dorset, BH16 6FA.",
+                  "ICO registration number: ZC323699."]
+PRIVACY_RYX_HTML = ('The privacy policy for RYX is at <a href="https://ryxapp.com/privacy.html">ryxapp.com/privacy.html</a>.')
+PRIVACY_WESTREAK_HTML = ('The privacy policy for WeStreak is at <a href="https://westreakapp.com/privacy">westreakapp.com/privacy</a>.')
+CONTACT_LABELS_13 = {
+    "https://www.instagram.com/leeam_applications/": "leeam_applications on Instagram",
+    "https://www.tiktok.com/@leeamapps": "@leeamapps on TikTok",
+    "https://www.youtube.com/@LeeamApplications": "@LeeamApplications on YouTube",
+}
+
+
+def check_prompt13(pages):
+    def report(number, problems, good):
+        if problems:
+            for msg in problems:
+                fail(f"prompt 13, check {number}: {msg}")
+        else:
+            ok(f"prompt 13, check {number}: {good}")
+
+    def links_in(node):
+        return [a.attrs.get("href") for a in find_all(node, "a")]
+
+    def dated(items, date):
+        return [li for li in items or [] if news_summary(li)["datetime"] == [date]]
+
+    def description_problems(name, root, want):
+        out = []
+        for attr, key in (("name", "description"), ("property", "og:description"), ("name", "twitter:description")):
+            found = [m.attrs.get("content") for m in find_all(root, "meta") if m.attrs.get(attr) == key]
+            if found != [want]:
+                out.append(f"{name} {key} is {found}, expected '{want}'")
+        return out
+
+    iroot, iraw = parse(os.path.join(ROOT, "index.html"))
+    nroot, nraw = parse(os.path.join(ROOT, "news.html"))
+    aroot, araw = parse(os.path.join(ROOT, "apps.html"))
+    proot, praw = parse(os.path.join(ROOT, "privacy.html"))
+    croot, craw = parse(os.path.join(ROOT, "contact.html"))
+    with open(os.path.join(ROOT, "llms.txt"), encoding="utf-8") as f:
+        ltext = f.read()
+    home, full = news_items(iroot) or [], news_items(nroot) or []
+
+    # 1. The new post leads news.html, word for word. check_prompt11 compares index.html's words with it;
+    # the paragraph is looked for on index.html here as well, so that its links are covered too.
+    problems = []
+    if not full:
+        problems.append("news.html has no news items")
+    else:
+        first = full[0]
+        said = news_summary(first)
+        times = [node_words(n) for n in find_all(first, "time")]
+        if said["datetime"] != [NEWS_DATE_13] or times != ["30 December 2026"]:
+            problems.append(f"news.html first news item is dated {said['datetime']} and reads {times}, expected {NEWS_DATE_13} and '30 December 2026'")
+        if said["heading"] != [NEWS_HEADING_13]:
+            problems.append(f"news.html first news heading is {said['heading']}, expected '{NEWS_HEADING_13}'")
+        if len(said["paragraphs"]) != 1 or nraw.count(NEWS_HTML_13) != 1:
+            problems.append("news.html first news paragraph is not word for word the approved text")
+        want = [WESTREAK_PLAY_URL, WESTREAK_APP_STORE_URL, WESTREAK_URL]
+        if links_in(first) != want:
+            problems.append(f"news.html first news item links to {links_in(first)}, expected {want}")
+    if iraw.count(NEWS_HTML_13) != 1:
+        problems.append("index.html does not contain the new news paragraph, with its links, exactly once")
+    report(1, problems, f"news.html is led by the 30 December item '{NEWS_HEADING_13}' with the approved text and exactly its three links, and index.html has the same paragraph")
+
+    # 2. Four posts on the home page, and the 2 November one has dropped off it but not off news.html.
+    problems = []
+    if len(home) != HOME_NEWS_COUNT:
+        problems.append(f"index.html has {len(home)} news items, expected exactly {HOME_NEWS_COUNT}")
+    if dated(home, "2026-11-02"):
+        problems.append("index.html still shows the 2 November 2026 news item")
+    if len(dated(full, "2026-11-02")) != 1:
+        problems.append("news.html does not have the 2 November 2026 news item exactly once")
+    report(2, problems, "index.html has exactly four news items without the 2 November one, which news.html keeps")
+
+    # 3. The update lines, each the last paragraph of its post, with one link.
+    problems = []
+    for name, items, date, update, url in (
+            ("index.html", home, "2026-12-14", PLAY_UPDATE_13, WESTREAK_PLAY_URL),
+            ("news.html", full, "2026-12-14", PLAY_UPDATE_13, WESTREAK_PLAY_URL),
+            ("news.html", full, "2026-10-30", PLAY_UPDATE_13, WESTREAK_PLAY_URL),
+            ("news.html", full, "2026-10-12", BETA_UPDATE_LINE, APP_STORE_URL)):
+        found = dated(items, date)
+        if len(found) != 1:
+            problems.append(f"{name} has {len(found)} news items dated {date}, expected 1")
+            continue
+        last = found[0].children[-1]
+        if last.tag != "p" or node_words(last) != update:
+            problems.append(f"{name}: the {date} item ends with {node_words(last)!r}, expected '{update}'")
+        elif links_in(last) != [url]:
+            problems.append(f"{name}: the {date} update line links to {links_in(last)}, expected one link to {url}")
+    report(3, problems, "the 14 December item (both pages) and the 30 October item (news.html) end with the Google Play update line, and the 12 October item (news.html) with the RYX one, each with its one link")
+
+    # 4. The WeStreak block: App Store badge, Google Play badge, westreakapp.com, in that order.
+    problems = []
+    arts = [n for n in find_all(aroot, "article") if n.attrs.get("aria-labelledby") == "westreak-heading"]
+    rows = [n for n in arts[0].iter() if n.tag == "div" and "app-actions" in n.attrs.get("class", "").split()] if arts else []
+    if len(rows) != 1:
+        problems.append(f"apps.html: found {len(rows)} app-actions rows in the WeStreak block, expected 1")
+    else:
+        kids = rows[0].children
+        got = [c.attrs.get("href") if c.tag == "a" else f"<{c.tag}> {node_words(c)}" for c in kids]
+        want = [WESTREAK_APP_STORE_URL, WESTREAK_PLAY_URL, WESTREAK_URL]
+        if got != want:
+            problems.append(f"apps.html: the WeStreak block's actions are {got}, expected the links {want} in that order")
+        else:
+            for a, label, img in (
+                    (kids[0], "App Store", {"src": APP_STORE_BADGE, "alt": APP_STORE_ALT, "width": "120", "height": "40"}),
+                    (kids[1], "Google Play", {"src": "images/google-play-badge.png", "alt": "Get it on Google Play",
+                                              "width": "478", "height": "142"})):
+                if "store-badge" not in a.attrs.get("class", "").split():
+                    problems.append(f"apps.html: the WeStreak {label} link does not use the store-badge class")
+                if [c.tag for c in a.children] != ["img"] or a.text().strip():
+                    problems.append(f"apps.html: the WeStreak {label} link must contain only one img and no text")
+                    continue
+                for k, v in img.items():
+                    if a.children[0].attrs.get(k) != v:
+                        problems.append(f"apps.html: WeStreak {label} badge img {k} is {a.children[0].attrs.get(k)!r}, expected {v!r}")
+    for rel, digest in ((APP_STORE_BADGE, APP_STORE_BADGE_SHA256),
+                        ("images/google-play-badge.png", PROMPT08_IMAGES["images/google-play-badge.png"])):
+        path = os.path.join(ROOT, rel)
+        if not os.path.exists(path) or sha256_of(path) != digest:
+            problems.append(f"{rel} is missing or has been changed")
+    report(4, problems, "the WeStreak block has the App Store badge link, then the Google Play badge link, then the westreakapp.com link, and both badge files are unchanged")
+
+    # 5. WeStreak is not "coming soon to Android" any more. The dated 14 December post keeps its words, as history.
+    problems = []
+    phrase = "coming soon to android"
+    for p in pages + [os.path.join(ROOT, "llms.txt")]:
+        name = os.path.relpath(p, ROOT)
+        with open(p, encoding="utf-8") as f:
+            count = " ".join(f.read().split()).lower().count(phrase)
+        items = {"index.html": home, "news.html": full}.get(name, [])
+        allowed = sum(node_words(li).count("it's coming soon to Android") for li in dated(items, NEWS_DATE_12))
+        if count != min(allowed, 1):
+            problems.append(f"{name} says 'Coming soon to Android' {count} time(s), expected {min(allowed, 1)}")
+    report(5, problems, "no page and not llms.txt says 'Coming soon to Android', apart from the dated 14 December news item")
+
+    # 6. apps.html: the three descriptions, and WeStreak's JSON-LD entry.
+    problems = description_problems("apps.html", aroot, APPS_DESCRIPTION_13)
+    found = []
+    for s in find_all(aroot, "script"):
+        if s.attrs.get("type") == "application/ld+json":
+            try:
+                found += [i for i in json.loads(s.text()).get("@graph", [])
+                          if i.get("@type") == "MobileApplication" and i.get("name") == "WeStreak"]
+            except json.JSONDecodeError as e:
+                problems.append(f"apps.html JSON-LD does not parse ({e})")
+    if len(found) != 1:
+        problems.append(f"apps.html JSON-LD has {len(found)} WeStreak entries, expected 1")
+    else:
+        for key, want in (("operatingSystem", "iOS, Android"), ("installUrl", [WESTREAK_APP_STORE_URL, WESTREAK_PLAY_URL])):
+            if found[0].get(key) != want:
+                problems.append(f"apps.html JSON-LD: WeStreak {key} is {found[0].get(key)!r}, expected {want!r}")
+    report(6, problems, "apps.html's three descriptions are the approved text, its JSON-LD parses, and WeStreak is on iOS and Android with both store addresses, App Store first")
+
+    # 7. llms.txt says where to get WeStreak.
+    count = ltext.split("\n").count(LLMS_WESTREAK_LINE_13)
+    report(7, [] if count == 1 else [f"llms.txt contains the new WeStreak line {count} time(s), expected 1"],
+           "llms.txt has the new WeStreak line, with both store addresses, exactly once")
+
+    # 8. The privacy notice: who we are, both app policies, and a new date.
+    problems = []
+    prose = [n for n in find_all(proot, "div") if "prose" in n.attrs.get("class", "").split()]
+    kids = prose[0].children if prose else []
+    heads = [i for i, n in enumerate(kids) if n.tag == "h2" and node_words(n) == "Who we are"]
+    if len(heads) != 1:
+        problems.append(f"privacy.html has {len(heads)} 'Who we are' headings, expected 1")
+    else:
+        after = [(n.tag, node_words(n)) for n in kids[heads[0] + 2:heads[0] + 5]]
+        if after != [("p", t) for t in PRIVACY_WHO_13]:
+            problems.append(f"privacy.html: after the first 'Who we are' paragraph come {after}, expected the three approved paragraphs")
+    for text, what in ((PRIVACY_RYX_HTML, "RYX"), (PRIVACY_WESTREAK_HTML, "WeStreak")):
+        if praw.count(text) != 1:
+            problems.append(f"privacy.html does not contain the {what} privacy policy sentence, with its link, exactly once")
+    if "Effective date: 14 October 2026." in praw:
+        problems.append("privacy.html still says 'Effective date: 14 October 2026.'")
+    report(8, problems, "privacy.html has the partners, postal address and ICO number, links to the RYX and WeStreak policies, and has a new effective date")
+
+    # 9. contact.html: each spoken label holds the name shown, so voice control can find it, and the descriptions.
+    problems = description_problems("contact.html", croot, CONTACT_DESCRIPTION_13)
+    lists = [n for n in find_all(croot, "ul") if {"social-list", "large"} <= set(n.attrs.get("class", "").split())]
+    if len(lists) != 1:
+        problems.append(f"contact.html has {len(lists)} large social lists, expected 1")
+    else:
+        labels = {}
+        for a in find_all(lists[0], "a"):
+            label, shown = a.attrs.get("aria-label") or "", node_words(a)
+            labels[a.attrs.get("href")] = label
+            if not shown or shown.lower() not in label.lower():
+                problems.append(f"contact.html: the link showing {shown!r} is spoken as {label!r}, which does not contain the name shown")
+        for url, want in CONTACT_LABELS_13.items():
+            if labels.get(url) != want:
+                problems.append(f"contact.html: the link to {url} is spoken as {labels.get(url)!r}, expected {want!r}")
+    report(9, problems, "every link in contact.html's large social list is spoken with the name it shows, the three new labels are exact, and the three descriptions are the approved text")
+
+
+# A permanent guard for the whole site (30 December 2026): no em dash and no en dash anywhere, because VoiceOver
+# does not read them. Files are looked up from the folder, so a new page is covered by itself. The characters and
+# their HTML codes are built from pieces, so that this file does not fail its own check.
+DASH_FILE_TYPES = (".html", ".css", ".txt", ".xml", ".webmanifest", ".yml", ".svg")
+LONG_DASHES = {"em dash": ("m", 0x2014), "en dash": ("n", 0x2013)}
+
+
+def check_no_long_dashes():
+    paths = []
+    for folder, subfolders, names in os.walk(ROOT):
+        rel = os.path.relpath(folder, ROOT)
+        if rel == ".":
+            # The checks folder holds results, not pages, and hidden folders (git's own) are not published.
+            subfolders[:] = [d for d in subfolders if d != "checks" and not d.startswith(".")]
+        in_scripts = rel.split(os.sep)[0] == "scripts"
+        paths += [os.path.join(folder, n) for n in names if in_scripts or n.lower().endswith(DASH_FILE_TYPES)]
+    problems = []
+    for path in sorted(paths):
+        with open(path, encoding="utf-8", errors="replace") as f:
+            text = f.read()
+        for kind, (letter, code) in LONG_DASHES.items():
+            codes = "&(?:" + letter + "dash|#0*" + str(code) + "|#x0*" + format(code, "x") + ")(?![0-9a-z])"
+            count = text.count(chr(code)) + len(re.findall(codes, text, re.IGNORECASE))
+            if count:
+                problems.append(f"{os.path.relpath(path, ROOT)} contains {count} {kind}(es)")
+    if problems:
+        for msg in problems:
+            fail("no long dashes: " + msg)
+    else:
+        ok(f"no long dashes: none of the {len(paths)} text files in the site and scripts folders contains an em dash or an en dash, as a character or as an HTML code")
 
 
 def main():
@@ -1434,6 +1654,8 @@ def main():
     check_prompt10(pages)
     check_prompt11(pages)
     check_prompt12(pages)
+    check_prompt13(pages)
+    check_no_long_dashes()
 
     for p in passes:
         print("PASS  " + p)

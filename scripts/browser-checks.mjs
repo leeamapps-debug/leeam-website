@@ -537,14 +537,14 @@ async function linkedinLogo(page, width) {
 // if either did not load, is not drawn in its file's own shape, the two are not the same height, the App Store badge
 // is not first, a badge link is under 44 pixels tall, or any border, rounding, shadow, filter, background or fading
 // has been put on a badge or its link.
-// Prompt 12 (16 December 2026): the WeStreak block carries the App Store badge on its own, because WeStreak is not on
-// Google Play yet. It must be 60 pixels tall, untouched in the same ways, and no smaller than RYX's App Store badge.
+// Prompt 13 (30 December 2026): WeStreak is on both stores too, so its block is measured in the same ways as RYX's. Its
+// badges must also link to WeStreak's own two store pages, be 60 pixels tall and be no smaller than RYX's.
 const BADGE_FILES = {
   "app-store-badge.svg": { name: "App Store", ratio: 119.66407 / 40 },
   "google-play-badge.png": { name: "Google Play", ratio: 478 / 142 },
 };
 const badgeLines = [];
-const WESTREAK_STORE = "https://apps.apple.com/app/id6823546023";
+const WESTREAK_STORES = ["https://apps.apple.com/app/id6823546023", "https://play.google.com/store/apps/details?id=com.westreak.app"];
 async function measureBadges(headingId) {
   return evaluate(`(() => {
     const dress = (el, isLink) => {
@@ -574,37 +574,39 @@ async function measureBadges(headingId) {
     return out;
   })()`);
 }
-async function storeBadges(page, width) {
-  const results = await measureBadges("ryx-heading");
+// One app's pair of badges. Gives back the two measurements, or null if they are not the right two badges.
+async function badgePair(page, width, app, headingId) {
+  const results = await measureBadges(headingId);
   const order = results.map((r) => r.file).join(", ");
   if (order !== "app-store-badge.svg, google-play-badge.png") {
-    badgeLines.push(`FAIL  ${page} at ${width}px: the RYX block's badges are [${order}], expected the App Store badge then the Google Play badge`);
-    return;
+    badgeLines.push(`FAIL  ${page} at ${width}px: the ${app} block's badges are [${order}], expected the App Store badge then the Google Play badge`);
+    return null;
   }
   for (const r of results) {
     const known = BADGE_FILES[r.file];
     const shapeOk = r.h > 0 && Math.abs(r.w / r.h - known.ratio) < 0.01;
     const ok = r.loaded && shapeOk && r.link.h >= 44 && r.dressed.length === 0;
-    badgeLines.push(`${ok ? "PASS" : "FAIL"}  ${page} at ${width}px: ${known.name} badge ("${r.alt}") drawn ${r.w} by ${r.h} px${r.loaded ? "" : " (file did not load)"}${shapeOk ? " in the file's own shape" : " NOT in the file's own shape"}; its link's tap area is ${r.link.w} by ${r.link.h} px; ${r.dressed.length ? "changed by " + r.dressed.join(", ") : "no border, rounding, shadow, filter, background or fading"}`);
+    badgeLines.push(`${ok ? "PASS" : "FAIL"}  ${page} at ${width}px: ${app} ${known.name} badge ("${r.alt}") drawn ${r.w} by ${r.h} px${r.loaded ? "" : " (file did not load)"}${shapeOk ? " in the file's own shape" : " NOT in the file's own shape"}; its link's tap area is ${r.link.w} by ${r.link.h} px; ${r.dressed.length ? "changed by " + r.dressed.join(", ") : "no border, rounding, shadow, filter, background or fading"}`);
   }
   const [apple, google] = results;
   const sameHeight = Math.abs(apple.h - google.h) < 0.5;
   const sideBySide = Math.abs(apple.top - google.top) < 1;
   const appleFirst = sideBySide ? apple.left < google.left : apple.top < google.top;
-  badgeLines.push(`${sameHeight ? "PASS" : "FAIL"}  ${page} at ${width}px: App Store badge is ${apple.h} px tall and Google Play badge is ${google.h} px tall (they must be the same height, so neither is smaller than the other)`);
-  badgeLines.push(`${appleFirst ? "PASS" : "FAIL"}  ${page} at ${width}px: the badges sit ${sideBySide ? "side by side on one row" : "stacked, one above the other"}, App Store badge ${appleFirst ? "first" : "NOT first"}`);
-  // WeStreak's App Store badge, on its own until WeStreak is on Google Play (prompt 12)
-  const westreak = await measureBadges("westreak-heading");
-  if (westreak.length !== 1 || westreak[0].file !== "app-store-badge.svg" || westreak[0].href !== WESTREAK_STORE) {
-    badgeLines.push(`FAIL  ${page} at ${width}px: the WeStreak block's badges are [${westreak.map((r) => `${r.file} to ${r.href}`).join(", ")}], expected only the App Store badge, linked to ${WESTREAK_STORE}`);
-    return;
-  }
-  const [ws] = westreak;
-  const wsShapeOk = ws.h > 0 && Math.abs(ws.w / ws.h - BADGE_FILES[ws.file].ratio) < 0.01;
-  const wsOk = ws.loaded && wsShapeOk && Math.abs(ws.h - 60) < 0.1 && ws.link.h >= 44 && ws.dressed.length === 0;
-  badgeLines.push(`${wsOk ? "PASS" : "FAIL"}  ${page} at ${width}px: WeStreak App Store badge ("${ws.alt}") drawn ${ws.w} by ${ws.h} px${ws.loaded ? "" : " (file did not load)"}${wsShapeOk ? " in the file's own shape" : " NOT in the file's own shape"} (expected 60 px tall); its link's tap area is ${ws.link.w} by ${ws.link.h} px; ${ws.dressed.length ? "changed by " + ws.dressed.join(", ") : "no border, rounding, shadow, filter, background or fading"}`);
-  const notSmaller = ws.w >= apple.w - 0.1 && ws.h >= apple.h - 0.1;
-  badgeLines.push(`${notSmaller ? "PASS" : "FAIL"}  ${page} at ${width}px: WeStreak's App Store badge is ${ws.w} by ${ws.h} px and RYX's is ${apple.w} by ${apple.h} px (WeStreak's must not be smaller)`);
+  badgeLines.push(`${sameHeight ? "PASS" : "FAIL"}  ${page} at ${width}px: ${app} App Store badge is ${apple.h} px tall and Google Play badge is ${google.h} px tall (they must be the same height, so neither is smaller than the other)`);
+  badgeLines.push(`${appleFirst ? "PASS" : "FAIL"}  ${page} at ${width}px: the ${app} badges sit ${sideBySide ? "side by side on one row" : "stacked, one above the other"}, App Store badge ${appleFirst ? "first" : "NOT first"}`);
+  return results;
+}
+async function storeBadges(page, width) {
+  const ryx = await badgePair(page, width, "RYX", "ryx-heading");
+  const westreak = await badgePair(page, width, "WeStreak", "westreak-heading");
+  if (!ryx || !westreak) return;
+  westreak.forEach((ws, i) => {
+    const name = BADGE_FILES[ws.file].name;
+    const linkOk = ws.href === WESTREAK_STORES[i];
+    badgeLines.push(`${linkOk ? "PASS" : "FAIL"}  ${page} at ${width}px: WeStreak's ${name} badge links to ${ws.href}${linkOk ? "" : `, expected ${WESTREAK_STORES[i]}`}`);
+    const sizeOk = Math.abs(ws.h - 60) < 0.1 && ws.w >= ryx[i].w - 0.1 && ws.h >= ryx[i].h - 0.1;
+    badgeLines.push(`${sizeOk ? "PASS" : "FAIL"}  ${page} at ${width}px: WeStreak's ${name} badge is ${ws.w} by ${ws.h} px and RYX's is ${ryx[i].w} by ${ryx[i].h} px (WeStreak's must be 60 px tall and not smaller)`);
+  });
 }
 
 // ---------- run ----------
